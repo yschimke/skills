@@ -335,8 +335,12 @@ update_skills_via_npx() {
   fi
   # Same content npx would fetch (this repo's main), copied over the existing
   # folders. No `.skill-version`, so npx still owns them once Node is back.
-  install_skills_bundle --in-place "${names[@]+"${names[@]}"}" "${added[@]+"${added[@]}"}" \
-    || log "could not refresh skills; later run: npx skills update -g ${names[*]+"${names[*]}"}"
+  if install_skills_bundle --in-place "${names[@]+"${names[@]}"}" "${added[@]+"${added[@]}"}"; then
+    # npx links the skills it installs into each agent; these it never saw.
+    (( ${#added[@]} )) && link_skills_for_detected_hosts "${added[@]}"
+    return 0
+  fi
+  log "could not refresh skills; later run: npx skills update -g ${names[*]+"${names[*]}"}"
 }
 
 # missing_split_skills INSTALLED... — the SPLIT_FROM_COMPOSE_PREVIEW skills an
@@ -411,8 +415,11 @@ cleanup_legacy_gemini_skill_links() {
 
 link_skills_for_detected_hosts() {
   # Run after the canonical bundles exist; otherwise the symlinks would dangle.
+  # With NAME arguments, link only those companions: the skills an npx-managed
+  # update had to install itself, which npx never linked.
   [[ -d "$SKILL_DIR" ]] || return 0
-  cleanup_legacy_gemini_skill_links
+  local only=("$@")
+  (( ${#only[@]} )) || cleanup_legacy_gemini_skill_links
   local owning_root; owning_root="$(dirname "$SKILL_DIR")"
   local host_dir name companion
   for host_dir in "claude:$HOME/.claude/skills" "codex:${CODEX_HOME:-$HOME/.codex}/skills"; do
@@ -423,8 +430,9 @@ link_skills_for_detected_hosts() {
     esac
     [[ "$dir" == "$owning_root" ]] && continue
     mkdir -p "$dir"
-    link_skill_into_dir "$host" "$dir" "$SKILL_DIR"
+    (( ${#only[@]} )) || link_skill_into_dir "$host" "$dir" "$SKILL_DIR"
     for name in "${COMPANION_SKILLS[@]}"; do
+      (( ${#only[@]} )) && ! skill_in_list "$name" "${only[*]}" && continue
       companion="$owning_root/$name"
       if [[ -d "$companion" ]]; then
         link_skill_into_dir "$host" "$dir" "$companion"

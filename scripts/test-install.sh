@@ -402,12 +402,19 @@ for tool in bash sh cat paste dirname; do ln -sf "$(command -v $tool)" "$NO_NPX_
 check "without npx, skills are refreshed in place, with the split-out skills added" \
   "--in-place compose-preview compose-preview-ci compose-catalog compose-design-review android-simulator" \
   "$( install_skills_bundle() { echo "$*"; }
+      link_skills_for_detected_hosts() { :; }
       PATH="$NO_NPX_BIN" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null )"
 FAIL_NPX_BIN="$WORK/failnpx"; mkdir -p "$FAIL_NPX_BIN"
 printf '#!/bin/sh\nexit 1\n' >"$FAIL_NPX_BIN/npx"; chmod +x "$FAIL_NPX_BIN/npx"
+check "the fallback links the split-out skills it installed into each detected host" \
+  "compose-catalog compose-design-review android-simulator" \
+  "$( install_skills_bundle() { :; }
+      link_skills_for_detected_hosts() { echo "$*"; }
+      PATH="$NO_NPX_BIN" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null )"
 check "a failed npx update falls back to refreshing in place" \
   "--in-place compose-preview compose-preview-ci compose-catalog compose-design-review android-simulator" \
   "$( install_skills_bundle() { echo "$*"; }
+      link_skills_for_detected_hosts() { :; }
       PATH="$FAIL_NPX_BIN:$PATH" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null )"
 
 # The in-place refresh copies the named skills and writes no marker.
