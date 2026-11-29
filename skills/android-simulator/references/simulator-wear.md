@@ -10,11 +10,13 @@ and the design doc
 [`SIMULATOR_DATALAYER.md`](https://github.com/yschimke/compose-ai-tools/blob/main/docs/design/SIMULATOR_DATALAYER.md).
 
 Everything here except `--pair` is newer than CLI v2.75.0: check `android-simulator --help`.
-Over MCP, `simulator_launch` takes `pair` (the Wear APK), `dataLayer: "agent"` and `fingerprint`;
-`simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_restart` and
-`simulator_update` take `device: "watch"`; and `simulator_command` takes `dataLayer`, `companion`,
+Over MCP, `simulator_launch` takes `pair` (the Wear APK) or `pairModule` (with `project`),
+`dataLayer: "agent"` and `fingerprint`;
+`simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_restart`,
+`simulator_reload` and `simulator_update` take `device: "watch"`; and `simulator_command` takes
+`dataLayer`, `companion`,
 `screen`, `ambient`, `tilt`, `wake`, `palm` and `sleep`. The system UI commands and `rotary` need
-`launch --control stdio` directly.
+`launch --control stdio` (or `android-simulator start` / `cmd`) directly.
 
 | You want to check | Use |
 | --- | --- |
@@ -22,7 +24,7 @@ Over MCP, `simulator_launch` takes `pair` (the Wear APK), `dataLayer: "agent"` a
 | navigation, the crown, the whole app | `launch wear.apk --control stdio`, `rotary` |
 | tiles, Wear Widgets, notifications, ongoing activities | `--launcher` / `--tile <service>` |
 | the app's ambient UI, or that it pauses when the screen sleeps | `ambient`, `palm`, `tilt` |
-| phone ↔ watch sync with both real apps | `phone.apk --pair wear.apk` |
+| phone ↔ watch sync with both real apps | `phone.apk --pair wear.apk`, or `--project <dir> --module :androidApp --pair-module :wearApp` |
 | one app's sync against scripted peer data or errors | `--data-layer agent` |
 | a `ChannelClient` stream or file transfer | `--pair`, or `--data-layer agent` with `channelOpen` / `channelWrite` |
 | a companion-device association (`CompanionDeviceManager.associate`) | `companion` |
@@ -109,7 +111,10 @@ frame-rate cap, so judge the app's own ambient UI from the screenshot.
 
 `android-simulator phone.apk --pair wear.apk --control stdio` runs the watch in a second
 simulator (`--pair-qualifiers` for its display) and joins the two over a simulated Wearable Data
-Layer. `DataClient`, `MessageClient`, `NodeClient` and `CapabilityClient` answer from the
+Layer. From a Gradle workspace, `android-simulator --project <dir> --module :androidApp
+--pair-module :wearApp` (or `android-simulator start ...`, MCP `pairModule`) builds both APKs in
+one Gradle invocation, pairs them, and supports `reload` with `"device":"watch"`.
+`DataClient`, `MessageClient`, `NodeClient` and `CapabilityClient` answer from the
 simulator instead of Play services, so data items, messages, requests and capabilities reach the
 other app's listeners and manifest `WearableListenerService`s.
 
