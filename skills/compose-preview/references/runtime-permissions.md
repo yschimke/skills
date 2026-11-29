@@ -85,7 +85,7 @@ combine with other evidence, and how much confidence the result supports.
 ## Related
 
 - [`references/simulator.md`](../../android-simulator/references/simulator.md) — in a running APK
-  (`compose-preview launch`), the `permissions` command (`policy: deny`,
+  (`android-simulator`), the `permissions` command (`policy: deny`,
   `grant` / `deny` by name, or `policy: ask` to answer each request,
   including rationale and "don't ask again" paths; `pm grant` / `revoke`
   through `shell`) sets how the app's real runtime permission requests

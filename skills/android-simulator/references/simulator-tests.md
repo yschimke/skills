@@ -15,7 +15,7 @@ somewhere an emulator can't run, such as a cloud sandbox or CI without KVM. Upst
   - audio codecs for Media3 and `MediaCodec` tests;
   - `--shards`;
   - `--pool`.
-- Check `compose-preview android-simulator --help` before relying on a flag.
+- Check `android-simulator --help` before relying on a flag.
 - The simulator needs a Java 21+ JDK: pass `--java <jdk>`, set `COMPOSE_PREVIEW_SIMULATOR_JAVA`, or
   in Gradle set `-PcomposePreview.simulatorJava=<jdk>`.
 
@@ -60,7 +60,7 @@ unknown `--tests` class or method, or a crash before the first test.
 
 ```sh
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
-compose-preview android-simulator app/build/outputs/apk/debug/app-debug.apk \
+android-simulator app/build/outputs/apk/debug/app-debug.apk \
   --instrument app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
   --tests com.example.LoginTest,com.example.CartTest#checkout \
   --test-json build/simulator-tests/results.json
@@ -85,7 +85,7 @@ for an 8-test suite on four cores, from warm caches.
     the next run, so start-up drops out of every later run (9.1 s to 7.2 s for that suite).
   - Changing `--tests` between runs still uses the started simulator.
   - A rebuilt APK boots once, then is warm again.
-  - The pool exits after 30 idle minutes. `compose-preview android-simulator --pool-stop` ends it at
+  - The pool exits after 30 idle minutes. `android-simulator --pool-stop` ends it at
     once.
   - Each started simulator is an idle JVM of a few hundred MB. Skip the pool on a machine short of
     memory.
@@ -120,5 +120,5 @@ Known gaps. Treat a failure in one of these as the simulator's, not the app's:
 - **Clock:** the simulated clock can fall behind wall time while the UI animates. Tests that wait a
   wall-clock timeout for a `delay`-based retry may need a longer wait.
 
-To see a failing test's screen, run the app with `compose-preview launch` instead
+To see a failing test's screen, run the app with `android-simulator` instead
 ([simulator.md](./simulator.md)): it gives screenshots and a semantics tree.

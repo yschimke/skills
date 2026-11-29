@@ -1,6 +1,6 @@
 # Getting access to a preview server
 
-Some `compose-preview serve` deployments are gated. If you are an agent and a
+Some `compose-render serve` deployments are gated. If you are an agent and a
 request comes back `404` (a token-gated box says "not found" rather than
 confirming it exists), or a live preview socket closes with
 `github auth required`, you cannot see that server — and you should **not** ask
@@ -10,7 +10,7 @@ unrevocable in practice, and once it is in your context it is in a transcript.
 Ask for a grant instead. You print a link; a human opens it, checks a code, and
 approves. You get a short-lived, scoped, revocable token.
 
-The flow below uses the `compose-preview` CLI. If your only transport is MCP,
+The flow below uses the `compose-render` CLI. If your only transport is MCP,
 the same handshake is available as the `request_access` / `poll_access` tools on
 the server's own MCP endpoint — see
 [`references/catalog-mcp.md`](./catalog-mcp.md), which also covers what that
@@ -20,7 +20,7 @@ scopes, approvers and revocation applies either way.
 ## Ask
 
 ```bash
-compose-preview auth request \
+compose-render auth request \
   --server https://preview.coo.ee \
   --scope live \
   --ttl 2h \
@@ -48,7 +48,7 @@ The command then blocks until they approve, and stores the token it gets back.
 After that, ordinary `compose-preview` commands against that host just work.
 
 `--label` is shown to the approver as the *purpose*, so make it specific — an
-issue number and what you are trying to see. "compose-preview CLI on some-host"
+issue number and what you are trying to see. "compose-render CLI on some-host"
 is what they get if you omit it, and it tells them nothing about whether to say
 yes.
 
@@ -88,9 +88,9 @@ comes back approved as `live`, which is not an error.
 ## While you wait, and after
 
 ```bash
-compose-preview auth status     # what you hold, checked against the server
-compose-preview auth token      # just the bearer, for curl or another tool
-compose-preview auth revoke     # hand it back when you are done
+compose-render auth status     # what you hold, checked against the server
+compose-render auth token      # just the bearer, for curl or another tool
+compose-render auth revoke     # hand it back when you are done
 ```
 
 If you would rather not hold a process open, `--no-wait` prints the link and
@@ -134,7 +134,7 @@ yourself is the right habit, and it costs one command.
 `POST /agent-access/request` may 404, because the lane is not universal.
 
 Whether it is on depends on how the server was started. Someone running
-`compose-preview serve` by hand has it **off** unless they passed
+`compose-render serve` by hand has it **off** unless they passed
 `--agent-grants`. A box built from the published Docker image enables it
 **automatically wherever it has someone who could approve** — GitHub OAuth
 configured, or token-gated with an operator token — and only a fully open box

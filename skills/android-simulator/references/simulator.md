@@ -1,6 +1,6 @@
-# Running a whole app: `compose-preview launch` (the APK simulator)
+# Running a whole app: `android-simulator` (the APK simulator)
 
-`compose-preview launch <app.apk>` runs an Android APK in Robolectric's simulator: a desktop
+`android-simulator <app.apk>` runs an Android APK in Robolectric's simulator: a desktop
 window showing the app, or, with `--control stdio`, a JSON-lines channel an agent drives. No
 emulator, no device, no `adb`. The full reference (the protocol, every argument, how the dex
 conversion works) is android-simulator's
@@ -16,7 +16,8 @@ this page is the agent's subset. Companion pages cover the larger areas:
   place, live reload from the app's Gradle project (`--project`, `reload`, `--live`), and
   `--adb`, the simulator as a device adb and Android Studio see.
 
-**Availability.** `launch` ships in CLI v2.75.0 with the commands below, adb equivalents, form
+**Availability.** The standalone `android-simulator` command takes the same arguments as the
+older `compose-preview launch` (CLI v2.75.0 onwards, still there as an alias) with the commands below, adb equivalents, form
 factors, folds, multiple displays and `--pair`. The home screen (`--launcher`), the Wear system
 UI, `--network` and the radios, `--data-layer agent`, Wear ambient mode, `--fingerprint`,
 `--max-heap`, `--play-services`, `--firebase-emulator` / `--firebase-project`, the `ask`
@@ -27,7 +28,7 @@ tools ship in the next
 [compose-preview-mcp](https://github.com/yschimke/compose-preview-mcp) release after v4.12.0.
 `simulator_adb`, and `adb` / `formFactor` on `simulator_launch`, also need
 the CLI release that carries the `--adb` device event (compose-ai-tools #6313).
-Check `compose-preview launch --help` before relying on a flag.
+Check `android-simulator --help` before relying on a flag.
 
 ## When to use it, and when not
 
@@ -80,17 +81,17 @@ What it cannot do (condensed from upstream's Constraints):
 ## Quick start
 
 ```sh
-compose-preview launch app-debug.apk                               # a window, mouse and keyboard
-compose-preview launch app-debug.apk --control stdio               # a window an agent drives
-compose-preview launch app-debug.apk --control stdio --headless    # the agent, no window
-compose-preview launch app-debug.apk --prepare                     # convert and cache only
-compose-preview launch app-debug.apk --launcher                    # over a home screen, with widgets
-compose-preview launch app-debug.apk --network offline             # start with no network
-compose-preview launch app-debug.apk --firebase-emulator auto      # wire to running Firebase emulators
-compose-preview launch phone.apk --pair wear.apk --control stdio   # a phone and its watch, paired
-compose-preview launch wear.apk --data-layer agent --control stdio # the agent plays the phone
-compose-preview launch --project ~/src/myapp --live --control stdio # build, then reload on save
-compose-preview launch --adb                                       # a device adb and Studio see
+android-simulator app-debug.apk                               # a window, mouse and keyboard
+android-simulator app-debug.apk --control stdio               # a window an agent drives
+android-simulator app-debug.apk --control stdio --headless    # the agent, no window
+android-simulator app-debug.apk --prepare                     # convert and cache only
+android-simulator app-debug.apk --launcher                    # over a home screen, with widgets
+android-simulator app-debug.apk --network offline             # start with no network
+android-simulator app-debug.apk --firebase-emulator auto      # wire to running Firebase emulators
+android-simulator phone.apk --pair wear.apk --control stdio   # a phone and its watch, paired
+android-simulator wear.apk --data-layer agent --control stdio # the agent plays the phone
+android-simulator --project ~/src/myapp --live --control stdio # build, then reload on save
+android-simulator --adb                                       # a device adb and Studio see
 ```
 
 The first launch of an APK converts its dex to JVM classes (tens of seconds, about 40 s for a

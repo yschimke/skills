@@ -17,7 +17,7 @@ deterministic. Use the simulator when the question is about the **running app**.
 | You have | Use |
 | --- | --- |
 | The `simulator_*` MCP tools | `simulator_launch`, then `simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_stop`. See [simulator.md § Driving it over MCP](./references/simulator.md#driving-it-over-mcp). |
-| A shell | `android-simulator <app.apk> --control stdio`, or the same as `compose-preview launch <app.apk>`. See [simulator.md § Driving it over stdio](./references/simulator.md#driving-it-over-stdio). |
+| A shell | `android-simulator <app.apk> --control stdio` (the same as `compose-preview launch <app.apk>`, its old name). See [simulator.md § Driving it over stdio](./references/simulator.md#driving-it-over-stdio). |
 | An app module and its androidTest suite | `./gradlew :app:simulatorDebugAndroidTest`, then read `results.json` ([simulator-tests.md](./references/simulator-tests.md)). |
 
 The MCP tools are served by `android-simulator mcp serve` from the release after v0.6.0, and by

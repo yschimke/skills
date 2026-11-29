@@ -192,7 +192,7 @@ current head SHA.
 
 `skip-render: true` makes the compose and resources pipelines reuse
 pre-staged `_previews.json` / `_resources.json` at `$GITHUB_WORKSPACE`
-instead of invoking `compose-preview show` / `show-resources`. That lets
+instead of invoking `compose-render show` / `show-resources`. That lets
 Buck2 / Bazel / Amper builds drive the comment / baseline / push half of the
 action with envelopes produced by the Phase A CLIs (`preview-discovery`,
 `daemon-launch-builder`, `render-cli`).

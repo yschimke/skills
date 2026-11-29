@@ -9,7 +9,7 @@ delete `build/` to chase a stale render — use `--force=<reason>` once.
 
 - A Gradle plugin (`ee.schimke.composeai.preview`) that discovers `@Preview`
   annotations from compiled classes and registers rendering tasks.
-- A `compose-preview` CLI that drives the Gradle build via the Tooling API
+- A `compose-render` CLI (`compose-preview` before 2.105.0, still installed as an alias) that drives the Gradle build via the Tooling API
   and surfaces rendered PNG paths (`--version`, `doctor`, `update`).
 - A VS Code extension (see [vscode.md](./vscode.md)).
 
@@ -127,7 +127,7 @@ each entry in `captures[]` carries the same fact in the JSON.
 
 `skipped` and the qualified tags arrived together; a CLI bundle predating them
 tags every empty row `[no PNG]` and emits no `skipped` key, and its buckets do
-not add up to `total`. Check `compose-preview --version` before relying on a
+not add up to `total`. Check `compose-render --version` before relying on a
 residual computed from `counts`.
 
 ## Iterating on a design
@@ -148,7 +148,7 @@ reach for when working on a single screen, rather than `--force` or deleting
 `renders/` by hand.
 
 ```sh
-compose-preview show --json --filter HomeScreen
+compose-render show --json --filter HomeScreen
 ```
 
 What a narrowed run does to everything else:

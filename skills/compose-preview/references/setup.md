@@ -1,6 +1,6 @@
 # Setup: install, update, and apply the plugin
 
-The one install reference for the `compose-preview` CLI and these skills.
+The one install reference for the `compose-render` CLI and these skills.
 People setting up for the first time: **start at <https://preview.coo.ee/start/>**.
 Agents: only read this when `compose-preview` is actually missing; if a render
 tool is attached, render first.
@@ -8,7 +8,7 @@ tool is attached, render first.
 ## Check first
 
 ```sh
-compose-preview --version && compose-preview doctor
+compose-render --version && compose-render doctor
 ```
 
 If that works you're done. Don't re-run an installer between previews: it is
@@ -110,16 +110,16 @@ already on `PATH` and no startup file already mentions it.
 
 ## Update
 
-- CLI (and `PATH`): `compose-preview update`. `compose-preview update
+- CLI (and `PATH`): `compose-render update`. `compose-render update
   --no-modify-path` leaves startup files alone; older CLIs whose `update`
-  doesn't accept the flag take `MODIFY_PATH=0 compose-preview update`.
+  doesn't accept the flag take `MODIFY_PATH=0 compose-render update`.
 - npx-installed skills: `npx skills update`.
 - Re-running the curl installer also upgrades.
 
 ## MCP
 
 The CLI bundles the local MCP server. Registering it with your agent host
-(`compose-preview mcp install`), troubleshooting it (`compose-preview mcp
+(`compose-render mcp install`), troubleshooting it (`compose-render mcp
 doctor` first, never re-install or kill the daemon to "refresh"), and the
 **hosted** catalog server's single URL are all in [mcp.md](./mcp.md).
 

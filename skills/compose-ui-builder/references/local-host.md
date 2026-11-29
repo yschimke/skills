@@ -12,7 +12,7 @@ the path agents most often get wrong, so the wiring is spelled out.
 ### Start it
 
 ```sh
-compose-preview ui-builder --no-project --no-open
+compose-render ui-builder --no-project --no-open
 #   Local:   http://127.0.0.1:8723/?token=…
 #   Builder: http://127.0.0.1:8723/ui-builder/m3-catalog/?token=…
 ```
@@ -36,7 +36,7 @@ only on the machine that started it. Add `--lan` to bind all interfaces and
 print the network URL too:
 
 ```sh
-compose-preview ui-builder --no-project --no-open --lan
+compose-render ui-builder --no-project --no-open --lan
 #   Local:   http://127.0.0.1:8723/?token=…
 #   Network: http://192.168.0.36:8723/?token=…
 ```
@@ -68,7 +68,7 @@ A local session is closed by default:
 So the full local command is:
 
 ```sh
-compose-preview ui-builder --no-project --no-open \
+compose-render ui-builder --no-project --no-open \
   --agent-grants --catalog-mcp \
   --agent-grant-capabilities ui-builder-read,ui-builder-write,ui-builder-export
 ```
@@ -82,7 +82,7 @@ approver. It is not the MCP bearer and should not be sent as one.
 Same device-code flow as a deployed host, pointed at the local port:
 
 ```sh
-compose-preview auth request --server http://127.0.0.1:8723 \
+compose-render auth request --server http://127.0.0.1:8723 \
   --capability ui-builder-read --capability ui-builder-write --capability ui-builder-export \
   --label "local authoring session"
 # prints approveUrl + userCode; open the URL, confirm the code, approve
@@ -90,8 +90,8 @@ compose-preview auth request --server http://127.0.0.1:8723 \
 
 Open the `approveUrl` with the operator token appended
 (`?token=<the token from the Builder URL>`) when the box is gated, approve, and
-the waiting command stores the grant. `compose-preview auth status --server …`
-shows it; `compose-preview auth token --server …` prints it for anything else.
+the waiting command stores the grant. `compose-render auth status --server …`
+shows it; `compose-render auth token --server …` prints it for anything else.
 The request expires in ten minutes and a server restart drops the grant — a
 sudden refusal after a restart is that, not a bug.
 
@@ -136,12 +136,12 @@ means exactly those two fields — the same operations work once they are presen
 
 ### The shell verbs, against the local session
 
-`compose-preview design list|get|render|export` are clients: they talk to a
+`compose-render design list|get|render|export` are clients: they talk to a
 server that is already up and exit. Point them at the session explicitly:
 
 ```sh
-compose-preview design list --server http://127.0.0.1:8723
-compose-preview design export my-widget -o Widget.kt --server http://127.0.0.1:8723
+compose-render design list --server http://127.0.0.1:8723
+compose-render design export my-widget -o Widget.kt --server http://127.0.0.1:8723
 ```
 
 Two traps. The verbs read `$COMPOSE_PREVIEW_TOKEN` (or the older

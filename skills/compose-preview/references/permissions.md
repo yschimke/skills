@@ -27,7 +27,7 @@ keep anything that publishes or mutates shared state on the prompt path.
 - **`rm -rf` against `build/classes/**`, `build/intermediates/**`, or
   `build/tmp/**`.** Agents that delete compiled output to "force" a fresh
   render are masking a bug in the freshness probe and risk leaving the
-  module in a broken state. Use `compose-preview render --force=<reason>`
+  module in a broken state. Use `compose-render render --force=<reason>`
   (CLI) or `render_preview` with `force = { reason }` (MCP) instead — both
   go through the daemon's classloader-swap path without touching `build/`.
   Report each use on

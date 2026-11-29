@@ -67,8 +67,8 @@ Use a worktree for the base so the agent's working copy stays on the PR head:
 BASE=$(gh pr view <N> --json baseRefName -q .baseRefName)
 git worktree add ../_pr_base "origin/$BASE"
 
-(cd ../_pr_base && compose-preview show --json) > base.json
-compose-preview show --json > head.json
+(cd ../_pr_base && compose-render show --json) > base.json
+compose-render show --json > head.json
 ```
 
 Diff by preview `id` + `sha256`. Bucket into **changed**, **new**, and
@@ -114,7 +114,7 @@ Without pre-existing image hosting, the simplest flow is:
    - `home:HomeScreen_empty` — ➕ no baseline; verify this is intentional
      · sha `deadbeef`
 
-   _Images not uploaded. Run `compose-preview show --filter HomeScreen --json`
+   _Images not uploaded. Run `compose-render show --filter HomeScreen --json`
    locally to reproduce._
    ```
 
@@ -126,13 +126,13 @@ If the human asks for images in the comment, confirm the destination
 before acting. One command covers both destinations:
 
 ```
-compose-preview share-preview <markdown> [image]... | <dir>
+compose-render share-preview <markdown> [image]... | <dir>
     [--mechanism auto|gist|branch] [--public|--secret] [--desc TEXT]
     [--branch BRANCH] [--remote REMOTE] [--raw-base URL] [--pr-number N]
     [--message MSG] [--allow-non-preview-branch] [--json]
 ```
 
-It is also reachable as `compose-preview share share-preview`.
+It is also reachable as `compose-render share share-preview`.
 
 **`--mechanism auto` (the default) picks by what the environment can
 do**, so you rarely set it: when `gh` is installed *and* authenticated it

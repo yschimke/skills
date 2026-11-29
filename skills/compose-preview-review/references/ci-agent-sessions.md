@@ -19,7 +19,7 @@ host provides is in the host setup notes.
 | Local review | CI agent session |
 |---|---|
 | `gh` CLI available | May not be installed. Use whichever GitHub tools the session has (for example GitHub MCP tools) for comments, reviews and CI status; if none can post, put the review in your final output. |
-| `compose-preview` CLI assumed installed | Often absent, and the Bash allowlist is typically `./gradlew` + read-only `git` only. Render with the Gradle plugin instead: `./gradlew <module>:composePreviewRenderAll`. |
+| `compose-render` CLI assumed installed | Often absent, and the Bash allowlist is typically `./gradlew` + read-only `git` only. Render with the Gradle plugin instead: `./gradlew <module>:composePreviewRenderAll`. |
 | Image publishing needs explicit consent | Still needs it. Push renders only if the workflow's prompt grants pushing, and only to the branch it names as your working branch. Without that grant, don't push: cite CI-published images or describe what to render. |
 | Render base in a worktree | Prefer **reusing published renders** (see below) over re-rendering the base. |
 

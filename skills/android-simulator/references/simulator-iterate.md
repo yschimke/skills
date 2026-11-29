@@ -8,7 +8,7 @@ Studio see. Upstream reference:
 and [As a device](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR.md#as-a-device-adb-and-android-studio).
 
 All of it is newer than CLI v2.75.0, and the MCP tools are newer than compose-preview-mcp v4.12.0:
-check `compose-preview launch --help` and `tools/list` before relying on one. [Hot swap](#hot-swap)
+check `android-simulator --help` and `tools/list` before relying on one. [Hot swap](#hot-swap)
 needs CLI v2.78.0, `reload {"compile":false}` v2.79.0, and `simulator_reload`'s `files` the
 compose-preview-mcp release after v4.13.0.
 
@@ -30,9 +30,9 @@ The loop for "edit the code, see it running". Launch from the app's Gradle build
 APK, edit sources, and `reload`:
 
 ```sh
-compose-preview launch --project ~/src/myapp --control stdio            # module app, variant debug
-compose-preview launch --project ~/src/myapp --module mobile --variant demoDebug --control stdio
-compose-preview launch --project ~/src/myapp --live --control stdio     # reload on every save
+android-simulator --project ~/src/myapp --control stdio            # module app, variant debug
+android-simulator --project ~/src/myapp --module mobile --variant demoDebug --control stdio
+android-simulator --project ~/src/myapp --live --control stdio     # reload on every save
 ```
 
 ```
@@ -140,14 +140,14 @@ code running. `forceStop` / `clearData` are only partial (one process; the `Appl
 
 ## As a device: `--adb`
 
-`compose-preview launch` with no APK boots the device itself: the phone's home screen, or with
+`android-simulator` with no APK boots the device itself: the phone's home screen, or with
 `--form-factor wear` the watch face, nothing installed. `--adb` makes that a device adb and Android
 Studio list, as they list an emulator:
 
 ```sh
-compose-preview launch --adb                        # emulator-5554, a phone, nothing installed
-compose-preview launch --adb --form-factor wear     # a watch
-compose-preview launch --adb app.apk                # app.apk installed, not started
+android-simulator --adb                        # emulator-5554, a phone, nothing installed
+android-simulator --adb --form-factor wear     # a watch
+android-simulator --adb app.apk                # app.apk installed, not started
 
 adb install app-debug.apk                           # replaces the running simulator with this app
 adb shell am start -n com.example/.MainActivity

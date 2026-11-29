@@ -23,7 +23,7 @@ does not need a review.
 - **Evidence or nothing.** A visual comparison needs pixels: inspect the required frames. Never
   claim visual coverage from hashes, and say which rules went unchecked.
 - **Accessibility has two halves.** Look at the render yourself, then run ATF (`details: ["a11y"]`
-  on a render, `compose-preview a11y`, or `catalog_get_preview_data kind=a11y/atf`). A new ATF
+  on a render, `compose-render a11y`, or `catalog_get_preview_data kind=a11y/atf`). A new ATF
   error blocks; see [a11y.md](./references/a11y.md).
 
 **Hand multi-render reviews to `design-reviewer`.** If a `design-reviewer` subagent is available
@@ -40,7 +40,7 @@ Finish with the compact review and the offer of another run in
 
 | Topic | Read |
 | --- | --- |
-| The review checklist: lanes, UI Builder keyless review, local previews and surfaces, the `compose-preview review` CLI loop, provider runs and keys, hosted results, evidence, presenting the review | [design-guidelines.md](./references/design-guidelines.md) |
-| Accessibility: visual review, ATF checks, `compose-preview a11y`, `--fail-on` | [a11y.md](./references/a11y.md) |
+| The review checklist: lanes, UI Builder keyless review, local previews and surfaces, the `compose-render review` CLI loop, provider runs and keys, hosted results, evidence, presenting the review | [design-guidelines.md](./references/design-guidelines.md) |
+| Accessibility: visual review, ATF checks, `compose-render a11y`, `--fail-on` | [a11y.md](./references/a11y.md) |
 
 To review a pull request's UI changes (base against head), use the `compose-preview-review` skill.
