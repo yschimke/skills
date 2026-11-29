@@ -23,30 +23,49 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Skill frontmatter matches directory name
-        # Each skills/<name>/SKILL.md must declare `name: <name>` in its
-        # YAML frontmatter — mismatches break the Skills CLI and the plugins
-        # that vendor these skills, and they're easy to introduce in a rename.
+      - name: Skill frontmatter parses as valid YAML and matches directory name
+        # Each skills/<name>/SKILL.md must have valid YAML frontmatter (an
+        # unquoted `: ` in description breaks `npx skills add`) and declare
+        # `name: <name>` matching its directory.
         run: |
-          set -euo pipefail
-          fail=0
-          for skill_dir in skills/*/; do
-            name=$(basename "$skill_dir")
-            skill_md="$skill_dir/SKILL.md"
-            if [[ ! -f "$skill_md" ]]; then
-              echo "missing SKILL.md: $skill_md" >&2
-              fail=1
-              continue
-            fi
-            declared=$(awk '/^---$/{c++; next} c==1 && /^name:/{print $2; exit}' "$skill_md")
-            if [[ "$declared" != "$name" ]]; then
-              echo "name mismatch in $skill_md: declared '$declared' vs dir '$name'" >&2
-              fail=1
-            else
-              echo "ok: $skill_md (name: $declared)"
-            fi
-          done
-          exit "$fail"
+          ruby -ryaml -e '
+            fail_count = 0
+            Dir.glob("skills/*/").sort.each do |skill_dir|
+              name = File.basename(skill_dir)
+              skill_md = File.join(skill_dir, "SKILL.md")
+              unless File.file?(skill_md)
+                warn "missing SKILL.md: #{skill_md}"
+                fail_count += 1
+                next
+              end
+              content = File.read(skill_md)
+              fm = content[/\A---\r?\n(.*?)\r?\n---/m, 1]
+              unless fm
+                warn "missing YAML frontmatter in #{skill_md}"
+                fail_count += 1
+                next
+              end
+              begin
+                data = YAML.safe_load(fm)
+              rescue => e
+                warn "YAML parse error in #{skill_md}: #{e.message}"
+                fail_count += 1
+                next
+              end
+              unless data.is_a?(Hash) && data["name"] == name
+                warn "name mismatch in #{skill_md}: declared #{data.is_a?(Hash) ? data["name"].inspect : "none"} vs dir #{name.inspect}"
+                fail_count += 1
+                next
+              end
+              if data["description"].to_s.strip.empty?
+                warn "missing description in #{skill_md}"
+                fail_count += 1
+                next
+              end
+              puts "ok: #{skill_md} (name: #{data["name"]})"
+            end
+            exit(fail_count == 0 ? 0 : 1)
+          '
 
       - name: JSON config parses
         run: |
