@@ -372,6 +372,22 @@ check "an explicit COMPOSE_PREVIEW_HOME wins on a fresh machine" \
 check "an explicit COMPOSE_PREVIEW_HOME wins over installer-owned skills" \
   "$CH_HOME/pinned" "$(COMPOSE_PREVIEW_HOME="$CH_HOME/pinned" SKILL_DIR="$OURS_SKILL" resolve_cli_home)"
 
+# link_render_launcher links compose-render only when the release ships it.
+RL="$WORK/render-link"; mkdir -p "$RL/home/bin" "$RL/bin" "$RL/home/cli/compose-preview-2.105.0/bin" "$RL/home/cli/compose-preview-2.104.0/bin"
+printf '#!/bin/sh\n' >"$RL/home/cli/compose-preview-2.105.0/bin/compose-render"
+chmod +x "$RL/home/cli/compose-preview-2.105.0/bin/compose-render"
+( CLI_HOME="$RL/home" CLI_DEST="$RL/home/cli" BIN_DIR="$RL/bin" VERSION=2.105.0 link_render_launcher 2>/dev/null )
+check "a release with compose-render links it onto PATH and into the skill" \
+  "$RL/home/cli/compose-preview-2.105.0/bin/compose-render ../cli/compose-preview-2.105.0/bin/compose-render" \
+  "$(readlink "$RL/bin/compose-render") $(readlink "$RL/home/bin/compose-render")"
+( CLI_HOME="$RL/home" CLI_DEST="$RL/home/cli" BIN_DIR="$RL/bin" VERSION=2.104.0 link_render_launcher 2>/dev/null )
+check "an older release removes the links this script made" \
+  "no no" "$([[ -e "$RL/bin/compose-render" || -L "$RL/bin/compose-render" ]] && echo yes || echo no) $([[ -L "$RL/home/bin/compose-render" ]] && echo yes || echo no)"
+ln -sfn /usr/local/bin/someone-elses "$RL/bin/compose-render"
+( CLI_HOME="$RL/home" CLI_DEST="$RL/home/cli" BIN_DIR="$RL/bin" VERSION=2.104.0 link_render_launcher 2>/dev/null )
+check "a compose-render link it did not make is left alone" \
+  "/usr/local/bin/someone-elses" "$(readlink "$RL/bin/compose-render")"
+
 # installed_repo_skills names only the repo's skills the user actually has.
 eval "$(sed -n '/^COMPANION_SKILLS=(/,/^)/p; /^SPLIT_FROM_COMPOSE_PREVIEW=(/,/^)/p' "$INSTALL_SH")"
 ROOT_SK="$WORK/root"; mkdir -p "$ROOT_SK/compose-preview" "$ROOT_SK/compose-preview-ci" "$ROOT_SK/someone-else"
