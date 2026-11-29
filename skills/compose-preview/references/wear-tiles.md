@@ -8,7 +8,7 @@ kind of preview: different annotation, different entry-point signature,
 different renderer.
 
 Previews are the way to see a tile. The APK simulator
-([simulator.md](./simulator.md)) runs a Wear app's activities but has no tiles
+([simulator.md](../../android-simulator/references/simulator.md)) runs a Wear app's activities but has no tiles
 carousel: a tile service is reachable only through `bindService`.
 
 ## What's different from Compose previews

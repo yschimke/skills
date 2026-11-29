@@ -51,11 +51,12 @@
 #   scripts/install.sh --skills compose-preview-review,compose-preview-ci
 #                                              # add the optional skills to the
 #                                              # default set (compose-preview,
-#                                              # compose-ui-builder)
-#   scripts/install.sh --all-skills            # install all four: compose-preview,
-#                                              # compose-ui-builder,
-#                                              # compose-preview-review,
-#                                              # compose-preview-ci
+#                                              # compose-ui-builder, compose-catalog,
+#                                              # compose-design-review,
+#                                              # android-simulator)
+#   scripts/install.sh --all-skills            # install all seven: the default
+#                                              # set plus compose-preview-review
+#                                              # and compose-preview-ci
 #   scripts/install.sh --with-skills           # refresh skill content even when
 #                                              # another tool (npx skills, a
 #                                              # plugin) installed it
@@ -137,14 +138,23 @@ COMPANION_SKILLS=(
   compose-preview-review
   compose-preview-ci
   compose-ui-builder
+  compose-catalog
+  compose-design-review
+  android-simulator
 )
 # Installed by default next to compose-preview. The rest are opt-in: each
 # skill's description loads into every agent session, and a long list of
 # near-miss skills pulls agents into reading the wrong one first. Pick more
 # with `--skills a,b` (or SKILLS=a,b) or `--all-skills` (ALL_SKILLS=1). Skills
 # this script installed before (they carry `.skill-version`) keep updating.
+# compose-catalog, compose-design-review and android-simulator were split out of
+# compose-preview, so they stay in the default set: a default install keeps
+# everything compose-preview covered before the split.
 DEFAULT_COMPANION_SKILLS=(
   compose-ui-builder
+  compose-catalog
+  compose-design-review
+  android-simulator
 )
 SKILLS_REQUESTED="${SKILLS:-}"
 ALL_SKILLS="${ALL_SKILLS:-0}"

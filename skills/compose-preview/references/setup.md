@@ -37,10 +37,11 @@ Take the first route that applies:
    links, then run the stub:
 
    ```sh
-   npx skills add yschimke/skills --global --yes --skill compose-preview --skill compose-ui-builder
+   npx skills add yschimke/skills --global --yes --skill compose-preview --skill compose-ui-builder \
+     --skill compose-catalog --skill compose-design-review --skill android-simulator
    ~/.agents/skills/compose-preview/scripts/compose-preview --version
    ```
-3. **No Node.** The canonical installer puts the CLI and the same two default
+3. **No Node.** The canonical installer puts the CLI and the same five default
    skills (with per-host links for Claude Code and Codex under
    `~/.agents/skills/`) in place in one step:
 
@@ -71,16 +72,20 @@ Pick one route per host; two give you every skill twice. Other hosts: the
 
 ### Which skills
 
-The default is two skills: `compose-preview` (render, inspect, CLI and MCP) and
-`compose-ui-builder` (author designs over MCP). Every installed skill's
-description loads into each agent session, so the other two are opt-in:
+The default is five skills: `compose-preview` (render your previews, CLI and
+MCP), `compose-catalog` (library components on the hosted catalog),
+`compose-design-review` (design guidelines and accessibility),
+`android-simulator` (run a whole app) and `compose-ui-builder` (author designs
+over MCP). The middle three were split out of `compose-preview`. Every
+installed skill's description loads into each agent session, so the other two
+are opt-in:
 `compose-preview-review` (review a UI pull request) and `compose-preview-ci`
 (CI that posts before/after renders on PRs).
 
 - skills CLI: add another `--skill <name>`, or drop the `--skill` flags to
   pick from the list.
 - installer: `… | bash -s -- --skills compose-preview-review,compose-preview-ci`,
-  or `--all-skills` for all four.
+  or `--all-skills` for all seven.
 - plugin: `/plugin install compose-review@compose-agent-plugins` (Claude Code)
   adds the optional `compose-review` plugin, which carries both.
 
@@ -93,7 +98,7 @@ of [`scripts/install.sh`](https://github.com/yschimke/skills/blob/main/scripts/i
 | Option | Effect |
 | --- | --- |
 | `1.79.0` (a bare version) | Pin a CLI version instead of the latest release. |
-| `--skills a,b` / `--all-skills` | Add skills to the default pair / install all four. |
+| `--skills a,b` / `--all-skills` | Add skills to the default set / install all seven. |
 | `--cli-only` | Skip skill content (already on disk via a plugin or npx); the stub passes this. |
 | `--with-skills` | Refresh skill content even when another tool installed it. |
 | `--cli-home DIR` | Unpack the CLI under `DIR` (also `COMPOSE_PREVIEW_HOME`). |

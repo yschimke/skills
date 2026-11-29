@@ -35,7 +35,7 @@ Reach for `launch` when the question is about the **running app**, not one compo
 navigation between screens, a flow across activities, deep links, services and broadcasts,
 runtime-permission branches as the app really asks for them, foldable postures, a Wear app on a
 round display, or "does this APK start at all". For one composable's look, a `@Preview` render
-([SKILL.md](../SKILL.md)) is cheaper, deterministic and needs no APK.
+([SKILL.md](../../compose-preview/SKILL.md)) is cheaper, deterministic and needs no APK.
 
 | You want to check | Launch with | Then |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ with `--module`, `--variant`, `--live`, `--gradle-arg` ([simulator-iterate.md](.
 
 ## Driving it over MCP
 
-The local MCP server (`compose-preview mcp serve`; see [mcp.md](./mcp.md#apps-in-the-simulator-simulator_)) wraps
+The local MCP server (`compose-preview mcp serve`; see [mcp.md](../../compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
 `launch --control stdio` in nine tools:
 
 | Tool | Does |
@@ -396,7 +396,7 @@ detection, `--qualifiers` the display.
   `ScalingLazyColumn` / `TransformingLazyColumn` scroll on; the scroll animates, so `wait` a second
   before the screenshot. The watch face, tiles, notifications, ambient mode and the Data Layer are
   on [simulator-wear.md](./simulator-wear.md). For single-screen checks,
-  [wear-ui.md](./wear-ui.md) previews are still cheaper.
+  [wear-ui.md](../../compose-preview/references/wear-ui.md) previews are still cheaper.
 - **Glimmer.** The app's projected activity starts instead of its phone launcher. Cards answer
   `tap`; focus navigation does not work (no touchpad).
 - **XR.** Home Space: spatial UI composes its 2D fallback (an `Orbiter` renders inline).

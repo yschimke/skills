@@ -17,8 +17,8 @@ A call without them fails with the flow spelled out:
 > request_access with capability 'ui-builder-read' …
 
 The handshake is the ordinary agent-grant one — see
-[server-access.md](../../compose-preview/references/server-access.md) and
-[catalog-mcp.md](../../compose-preview/references/catalog-mcp.md) in the
+[server-access.md](../../compose-catalog/references/server-access.md) and
+[catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md) in the
 **compose-preview** skill; all of it applies. Two things specific to here:
 
 - **Ask for all three capabilities at once.** Discovering `ui-builder-write` one

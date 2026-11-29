@@ -330,15 +330,15 @@ check "and removes it once nothing uses it" \
 eval "$(sed -n '/^COMPANION_SKILLS=(/,/^)/p; /^DEFAULT_COMPANION_SKILLS=(/,/^)/p' "$INSTALL_SH")"
 WS_ROOT="$WORK/ws"; mkdir -p "$WS_ROOT/compose-preview"
 ws() { SKILL_DIR="$WS_ROOT/compose-preview" wanted_companion_skills | paste -sd' ' -; }
-check "default companion set is compose-ui-builder only" \
-  "compose-ui-builder" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
+check "default companion set is the builder and the skills split from compose-preview" \
+  "compose-ui-builder compose-catalog compose-design-review android-simulator" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
 check "--skills adds to the default set" \
-  "compose-preview-review compose-preview-ci compose-ui-builder" "$(ALL_SKILLS=0 SKILLS_REQUESTED=compose-preview-ci,compose-preview-review ws)"
+  "compose-preview-review compose-preview-ci compose-ui-builder compose-catalog compose-design-review android-simulator" "$(ALL_SKILLS=0 SKILLS_REQUESTED=compose-preview-ci,compose-preview-review ws)"
 check "--all-skills installs every companion" \
   "${COMPANION_SKILLS[*]}" "$(ALL_SKILLS=1 SKILLS_REQUESTED= ws)"
 mkdir -p "$WS_ROOT/compose-preview-ci"; echo abc >"$WS_ROOT/compose-preview-ci/.skill-version"
 check "previously installed companions keep updating" \
-  "compose-preview-ci compose-ui-builder" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
+  "compose-preview-ci compose-ui-builder compose-catalog compose-design-review android-simulator" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
 check "an unknown --skills name is rejected" \
   "1" "$(bash "$INSTALL_SH" --skills nope --cli-only >/dev/null 2>&1; echo $?)"
 # ---- skills_managed_elsewhere ---------------------------------------------

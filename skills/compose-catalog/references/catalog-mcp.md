@@ -3,7 +3,7 @@
 The **hosted** compose-preview MCP server: a `compose-preview serve`
 deployment's `/mcp` endpoint, for library catalogs and UI Builder designs with
 no checkout. The public one is `https://preview.coo.ee/mcp`. Which server to
-use, the local-vs-hosted comparison, and which hosted URL to configure are in [mcp.md § Which MCP server](./mcp.md#which-mcp-server).
+use, the local-vs-hosted comparison, and which hosted URL to configure are in [mcp.md § Which MCP server](../../compose-preview/references/mcp.md#which-mcp-server).
 
 Upstream design doc, which this file summarises for agents:
 [`docs/design/CATALOG_MCP.md`](https://github.com/yschimke/compose-preview-server/blob/main/docs/design/CATALOG_MCP.md).
@@ -131,7 +131,7 @@ published render, read the resource.
 ### Observations: stay token-frugal
 
 `catalog_render_preview` defaults to a semantics observation, not pixels — the same
-stance as the local loop in [`references/agent-loop.md`](./agent-loop.md), and
+stance as the local loop in [`references/agent-loop.md`](../../compose-preview/references/agent-loop.md), and
 for the same reason. `observe` takes:
 
 - `semantics` (default) / `hash` — cheap; enough to answer "did this move?"
@@ -185,9 +185,9 @@ published from a delivery branch, the manifest lives on that branch and
 
 - [`references/server-access.md`](./server-access.md) — the grant model, the
   scopes, and what to do when the lane is not offered at all.
-- [`references/mcp.md`](./mcp.md) — the local daemon MCP, for when you have a
+- [`references/mcp.md`](../../compose-preview/references/mcp.md) — the local daemon MCP, for when you have a
   checkout.
-- [`references/data-products.md`](./data-products.md) — the `kind` vocabulary
+- [`references/data-products.md`](../../compose-preview/references/data-products.md) — the `kind` vocabulary
   `catalog_list_data_products` / `catalog_get_preview_data` speak.
-- [`references/agent-loop.md`](./agent-loop.md) — the token-frugal
+- [`references/agent-loop.md`](../../compose-preview/references/agent-loop.md) — the token-frugal
   observe/diff loop these tools mirror.

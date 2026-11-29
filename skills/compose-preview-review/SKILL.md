@@ -37,7 +37,7 @@ Pick the workflow that matches the task:
 
 | Task | Read |
 |---|---|
-| Review previews or a catalog render against Android design guidelines | [Catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/design-guidelines.md) from the required compose-preview skill (read its installed reference first) |
+| Review previews or a catalog render against Android design guidelines | [Catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/design-guidelines.md) from the compose-design-review skill (read its installed reference first) |
 | Review a PR locally that touches UI | [references/agent-pr.md § Reviewing a PR](./references/agent-pr.md#reviewing-a-pr-agent-workflow) |
 | Review or author from a **CI agent session** (a mention-triggered agent on an Actions runner) | [references/ci-agent-sessions.md](./references/ci-agent-sessions.md) |
 | Author an agent-opened PR that touches UI | [references/agent-pr.md § Authoring an Agent PR](./references/agent-pr.md#authoring-an-agent-pr-body-structure) |
@@ -75,7 +75,7 @@ Pick the workflow that matches the task:
    context the human reviewer will lack.
 
    For a design-guidelines review, also follow the
-   [catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/design-guidelines.md).
+   [catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/design-guidelines.md).
    Reuse the PR's `<!-- guidelines-report -->` when it matches the head and
    applicable rules. Report stale, pending or unchecked coverage rather than
    treating an empty findings list as passed.
@@ -89,7 +89,7 @@ Pick the workflow that matches the task:
 
 | Path | When to read |
 |---|---|
-| [Catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/design-guidelines.md) | Keyless MCP review, published guideline results and CLI fallback; surface selection, pictures, measured evidence and coverage. |
+| [Catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/design-guidelines.md) | Keyless MCP review, published guideline results and CLI fallback; surface selection, pictures, measured evidence and coverage. |
 | [references/agent-pr.md](./references/agent-pr.md) | Full PR review + agent PR authoring guidance: comment structure, image hosting choices, things to flag, integration with the unified `apply` CI action when present. |
 | [references/ci-agent-sessions.md](./references/ci-agent-sessions.md) | Running this skill inside a mention-triggered CI agent session: Gradle-only rendering, commit-SHA-pinned image embedding, discovering and reusing the repo's existing preview-diff CI. |
 | [references/stability.md](./references/stability.md) | Flaky / unstable previews: detection (render twice, CI symptoms), common causes (clock, randomness, animations, network images, locale), fixes, and how to review a suspect diff. |

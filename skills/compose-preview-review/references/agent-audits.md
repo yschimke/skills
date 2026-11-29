@@ -12,7 +12,7 @@ CLI/MCP commands, and asserts the expected data-product output shapes.
 
 ## Presenting audit results
 
-Use the [catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/design-guidelines.md#show-the-review-and-offer-another-run)
+Use the [catalog guidelines checklist](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/design-guidelines.md#show-the-review-and-offer-another-run)
 for result presentation across hosts, even for a focused measured audit.
 Return the subject, checks run, unchecked coverage and real evidence links in
 chat. For subjects without a recorded home, include findings directly. For

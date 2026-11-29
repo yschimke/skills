@@ -43,7 +43,8 @@ Commands:
            --control stdio a JSON-lines channel an agent drives
            (--headless, --form-factor, --device, --display, --pair,
            --prepare). Since v2.75.0; --launcher, --network, --data-layer
-           agent, --fingerprint, --max-heap after it. See simulator.md
+           agent, --fingerprint, --max-heap after it. See the
+           android-simulator skill
   rc       Remote Compose JSON codec, offline (compile | dump | header).
            `rc dump <doc.rc>` makes a captured .rc readable and diffable;
            `rc compile <doc.json>` builds one from AndroidX's authoring
