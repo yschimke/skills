@@ -1,6 +1,6 @@
 ---
 name: android-simulator
-description: Run a whole Android, Wear OS, car or XR app (an APK, or a Gradle app module) in Robolectric's simulator, with no emulator or device. Use to drive or test a running app: navigation, deep links, runtime permissions, folds and multiple displays, network and Bluetooth, Wear tiles and phone sync, live reload, or its androidTest suite.
+description: "Run a whole Android, Wear OS, car or XR app (an APK, or a Gradle app module) in Robolectric's simulator, with no emulator or device. Use to drive or test a running app: navigation, deep links, runtime permissions, folds and multiple displays, network and Bluetooth, Wear tiles and phone sync, live reload, or its androidTest suite."
 ---
 
 # Android simulator
@@ -17,7 +17,7 @@ deterministic. Use the simulator when the question is about the **running app**.
 | You have | Use |
 | --- | --- |
 | The `simulator_*` MCP tools | `simulator_launch`, then `simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_stop`. See [simulator.md § Driving it over MCP](./references/simulator.md#driving-it-over-mcp). |
-| A shell | `android-simulator <app.apk> --control stdio` (the same as `compose-preview launch <app.apk>`, its old name). See [simulator.md § Driving it over stdio](./references/simulator.md#driving-it-over-stdio). |
+| A shell | `android-simulator start <app.apk>` then `android-simulator cmd tap --text "Settings"`, `events`, `logs`, `stop` (built-in background session daemon), or raw `android-simulator <app.apk> --control stdio`. See [simulator.md § Driving it over stdio](./references/simulator.md#driving-it-over-stdio). |
 | An app module and its androidTest suite | `./gradlew :app:simulatorDebugAndroidTest`, then read `results.json` ([simulator-tests.md](./references/simulator-tests.md)). |
 
 The MCP tools are served by `android-simulator mcp serve` from the release after v0.6.0, and by
@@ -26,7 +26,7 @@ The MCP tools are served by `android-simulator mcp serve` from the release after
 
 ## The loop
 
-1. **Launch** the APK (or `project` + `module` to build it), with `headless` unless the person
+1. **Launch** the APK (or `project` + `module`, plus `pairModule` for a paired watch), with `headless` unless the person
    wants to watch.
 2. **Act** with one command per call: `tap` by text or semantic ref, `text`, `back`,
    `startActivity`, `permissions`, `posture`, `network`.
@@ -43,9 +43,11 @@ Never claim the app behaves a certain way without a command result or screenshot
 curl -fsSL https://raw.githubusercontent.com/yschimke/android-simulator/main/scripts/install.sh | bash
 ```
 
-installs only the `android-simulator` command (Java 21 needed). `android-simulator self-update`
-updates it. The `.deb`, `.msi`, `.dmg` and pacman packages bring their own Java. It needs an
-Android SDK platform for `android.jar`; see the
+installs only the `android-simulator` command to `~/.local/bin/android-simulator` (Java 21 needed;
+in non-interactive shells where `~/.local/bin` is not on `PATH`, invoke
+`~/.local/bin/android-simulator` directly or prepend `PATH="$HOME/.local/bin:$PATH"`).
+`android-simulator self-update` updates it. The `.deb`, `.msi`, `.dmg` and pacman packages bring
+their own Java. It needs an Android SDK platform for `android.jar`; see the
 [README](https://github.com/yschimke/android-simulator#downloads).
 
 ## Reference index
