@@ -33,10 +33,10 @@ Any other agent (Gemini CLI, OpenCode, Cursor, Copilot, …), or no plugin syste
 curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
 ```
 
-(installs the CLI and the two default skills). Or, with Node:
+(installs the CLI and the five default skills). Or, with Node:
 
 ```sh
-npx skills add yschimke/skills --global --yes --skill compose-preview --skill compose-ui-builder
+npx skills add yschimke/skills --global --yes --skill compose-preview --skill compose-ui-builder --skill compose-catalog --skill compose-design-review --skill android-simulator
 ```
 
 Then ask your agent to render one of your previews. Installer flags, updating
@@ -47,7 +47,10 @@ are in [setup.md](skills/compose-preview/references/setup.md).
 
 | Skill | What it does | Installed |
 |---|---|---|
-| [`compose-preview`](skills/compose-preview/SKILL.md) | Render `@Preview` composables to PNG and look at them, verify UI edits, compare before/after, review against design guidelines, run an APK without an emulator. | Default |
+| [`compose-preview`](skills/compose-preview/SKILL.md) | Render your project's `@Preview` composables to PNG and look at them, verify UI edits, compare before/after. | Default |
+| [`compose-catalog`](skills/compose-catalog/SKILL.md) | Look up and render library components (Material 3, Wear M3) on the hosted catalogs, with no project. | Default |
+| [`compose-design-review`](skills/compose-design-review/SKILL.md) | Review Compose UI against design guidelines and accessibility (ATF) checks. | Default |
+| [`android-simulator`](skills/android-simulator/SKILL.md) | Run a whole Android, Wear, car or XR app in Robolectric's simulator, with no emulator or device. | Default |
 | [`compose-ui-builder`](skills/compose-ui-builder/SKILL.md) | Design a screen or Wear widget in the UI Builder over MCP and turn it into Compose code. | Default |
 | [`compose-preview-review`](skills/compose-preview-review/SKILL.md) | Review a pull request that changes Compose UI by rendering base and head and diffing them. | Optional: `install.sh --skills compose-preview-review,compose-preview-ci`, `npx skills add yschimke/skills --skill compose-preview-review`, or `/plugin install compose-review@compose-agent-plugins` |
 | [`compose-preview-ci`](skills/compose-preview-ci/SKILL.md) | Set up GitHub Actions that post before/after renders on PRs, fork PRs included. | Optional, as above |
@@ -56,7 +59,7 @@ Audit results from `compose-preview` follow the same chat summary and
 evidence-link convention in every host. App-capable viewers can show measured
 render details; UI Builder can show saved guideline reviews in its Issues
 panel. See the
-[presentation checklist](skills/compose-preview/references/design-guidelines.md#show-the-review-and-offer-another-run).
+[presentation checklist](skills/compose-design-review/references/design-guidelines.md#show-the-review-and-offer-another-run).
 
 The skills are generic and host-neutral; the harness plugins that vendor them
 live in [yschimke/compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins).

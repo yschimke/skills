@@ -330,15 +330,15 @@ check "and removes it once nothing uses it" \
 eval "$(sed -n '/^COMPANION_SKILLS=(/,/^)/p; /^DEFAULT_COMPANION_SKILLS=(/,/^)/p' "$INSTALL_SH")"
 WS_ROOT="$WORK/ws"; mkdir -p "$WS_ROOT/compose-preview"
 ws() { SKILL_DIR="$WS_ROOT/compose-preview" wanted_companion_skills | paste -sd' ' -; }
-check "default companion set is compose-ui-builder only" \
-  "compose-ui-builder" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
+check "default companion set is the builder and the skills split from compose-preview" \
+  "compose-ui-builder compose-catalog compose-design-review android-simulator" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
 check "--skills adds to the default set" \
-  "compose-preview-review compose-preview-ci compose-ui-builder" "$(ALL_SKILLS=0 SKILLS_REQUESTED=compose-preview-ci,compose-preview-review ws)"
+  "compose-preview-review compose-preview-ci compose-ui-builder compose-catalog compose-design-review android-simulator" "$(ALL_SKILLS=0 SKILLS_REQUESTED=compose-preview-ci,compose-preview-review ws)"
 check "--all-skills installs every companion" \
   "${COMPANION_SKILLS[*]}" "$(ALL_SKILLS=1 SKILLS_REQUESTED= ws)"
 mkdir -p "$WS_ROOT/compose-preview-ci"; echo abc >"$WS_ROOT/compose-preview-ci/.skill-version"
 check "previously installed companions keep updating" \
-  "compose-preview-ci compose-ui-builder" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
+  "compose-preview-ci compose-ui-builder compose-catalog compose-design-review android-simulator" "$(ALL_SKILLS=0 SKILLS_REQUESTED= ws)"
 check "an unknown --skills name is rejected" \
   "1" "$(bash "$INSTALL_SH" --skills nope --cli-only >/dev/null 2>&1; echo $?)"
 # ---- skills_managed_elsewhere ---------------------------------------------
@@ -373,7 +373,7 @@ check "an explicit COMPOSE_PREVIEW_HOME wins over installer-owned skills" \
   "$CH_HOME/pinned" "$(COMPOSE_PREVIEW_HOME="$CH_HOME/pinned" SKILL_DIR="$OURS_SKILL" resolve_cli_home)"
 
 # installed_repo_skills names only the repo's skills the user actually has.
-eval "$(sed -n '/^COMPANION_SKILLS=(/,/^)/p' "$INSTALL_SH")"
+eval "$(sed -n '/^COMPANION_SKILLS=(/,/^)/p; /^SPLIT_FROM_COMPOSE_PREVIEW=(/,/^)/p' "$INSTALL_SH")"
 ROOT_SK="$WORK/root"; mkdir -p "$ROOT_SK/compose-preview" "$ROOT_SK/compose-preview-ci" "$ROOT_SK/someone-else"
 : >"$ROOT_SK/compose-preview/SKILL.md"; : >"$ROOT_SK/compose-preview-ci/SKILL.md"; : >"$ROOT_SK/someone-else/SKILL.md"
 check "installed_repo_skills lists only kept repo skills" \
@@ -382,24 +382,39 @@ check "update_skills_via_npx is a no-op for curl installs" \
   "" "$(SKILLS_VIA_NPX=0 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>&1)"
 
 FAKE_NPX_BIN="$WORK/npxbin"; mkdir -p "$FAKE_NPX_BIN"
-printf '#!/bin/sh\necho "$*" >"%s/npx.args"\n' "$WORK" >"$FAKE_NPX_BIN/npx"; chmod +x "$FAKE_NPX_BIN/npx"
-PATH="$FAKE_NPX_BIN:$PATH" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null
+printf '#!/bin/sh\necho "$*" >>"%s/npx.args"\n' "$WORK" >"$FAKE_NPX_BIN/npx"; chmod +x "$FAKE_NPX_BIN/npx"
+SKILLS_REPO=yschimke/skills PATH="$FAKE_NPX_BIN:$PATH" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null
 check "update_skills_via_npx updates the kept skills globally" \
-  "-y skills update -g -y compose-preview compose-preview-ci" "$(cat "$WORK/npx.args")"
+  "-y skills update -g -y compose-preview compose-preview-ci" "$(sed -n 1p "$WORK/npx.args")"
+check "and adds the skills split out of compose-preview that it lacks" \
+  "-y skills add yschimke/skills -g -y --skill compose-catalog --skill compose-design-review --skill android-simulator" \
+  "$(sed -n 2p "$WORK/npx.args")"
+check "missing_split_skills is empty without compose-preview" \
+  "" "$(missing_split_skills compose-preview-ci compose-ui-builder | paste -sd' ' -)"
+check "missing_split_skills skips the split skills already installed" \
+  "compose-catalog android-simulator" \
+  "$(missing_split_skills compose-preview compose-design-review | paste -sd' ' -)"
 
 # No npx, or npx fails: fall back to refreshing the same folders in place.
 # Run in subshells so the install_skills_bundle stub doesn't leak.
 NO_NPX_BIN="$WORK/nonpx"; mkdir -p "$NO_NPX_BIN"
 for tool in bash sh cat paste dirname; do ln -sf "$(command -v $tool)" "$NO_NPX_BIN/$tool"; done
-check "without npx, skills are refreshed in place" \
-  "--in-place compose-preview compose-preview-ci" \
+check "without npx, skills are refreshed in place, with the split-out skills added" \
+  "--in-place compose-preview compose-preview-ci compose-catalog compose-design-review android-simulator" \
   "$( install_skills_bundle() { echo "$*"; }
+      link_skills_for_detected_hosts() { :; }
       PATH="$NO_NPX_BIN" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null )"
 FAIL_NPX_BIN="$WORK/failnpx"; mkdir -p "$FAIL_NPX_BIN"
 printf '#!/bin/sh\nexit 1\n' >"$FAIL_NPX_BIN/npx"; chmod +x "$FAIL_NPX_BIN/npx"
+check "the fallback links the split-out skills it installed into each detected host" \
+  "compose-catalog compose-design-review android-simulator" \
+  "$( install_skills_bundle() { :; }
+      link_skills_for_detected_hosts() { echo "$*"; }
+      PATH="$NO_NPX_BIN" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null )"
 check "a failed npx update falls back to refreshing in place" \
-  "--in-place compose-preview compose-preview-ci" \
+  "--in-place compose-preview compose-preview-ci compose-catalog compose-design-review android-simulator" \
   "$( install_skills_bundle() { echo "$*"; }
+      link_skills_for_detected_hosts() { :; }
       PATH="$FAIL_NPX_BIN:$PATH" SKILLS_VIA_NPX=1 SKILL_DIR="$ROOT_SK/compose-preview" update_skills_via_npx 2>/dev/null )"
 
 # The in-place refresh copies the named skills and writes no marker.

@@ -3,7 +3,7 @@
 The one reference for wiring compose-preview into an MCP-aware agent host. The
 first section says which of the two servers you want; the rest of this file is
 the **local** one. The hosted one's tools and grant flow are in
-[`catalog-mcp.md`](./catalog-mcp.md). Contributor detail is in compose-ai-tools'
+[`catalog-mcp.md`](../../compose-catalog/references/catalog-mcp.md). Contributor detail is in compose-ai-tools'
 [`mcp/README.md`](https://github.com/yschimke/compose-ai-tools/blob/main/mcp/README.md).
 
 ## Which MCP server
@@ -11,13 +11,13 @@ the **local** one. The hosted one's tools and grant flow are in
 There are **two** compose-preview MCP servers, and they are not the same thing.
 Most confusion is local instructions aimed at the hosted server, or the reverse.
 
-| | **Local daemon MCP** (this file) | **Hosted catalog MCP** ([catalog-mcp.md](./catalog-mcp.md)) |
+| | **Local daemon MCP** (this file) | **Hosted catalog MCP** ([catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md)) |
 | --- | --- | --- |
 | What it renders | *your* project's `@Preview`s, on your machine | published library catalogs (Material 3, Wear M3, …) and UI Builder designs |
 | Launched as | `compose-preview mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-preview serve` host's `/mcp`) |
 | Tools | `render_preview`, `render_matrix`, `find_previews_for_file`, … | `catalog_*` and `ui_builder_*` |
 | Needs a checkout | yes | no |
-| Credential | none: it is your machine | a scoped grant, always ([server-access.md](./server-access.md)) |
+| Credential | none: it is your machine | a scoped grant, always ([server-access.md](../../compose-catalog/references/server-access.md)) |
 | Can register projects, watch files, rebuild | yes | no |
 | Ships from | [`compose-ai-tools`](https://github.com/yschimke/compose-ai-tools) CLI | [`compose-preview-server`](https://github.com/yschimke/compose-preview-server) |
 
@@ -259,10 +259,10 @@ advertises.
 
 Needs Java 21+ (`COMPOSE_PREVIEW_SIMULATOR_JAVA` in the server's environment)
 and an Android SDK. The worked flow, the command table and the limits are in
-[simulator.md](./simulator.md); network and radios in
-[simulator-network.md](./simulator-network.md), Wear and the Data Layer in
-[simulator-wear.md](./simulator-wear.md), restart, update, live reload and `adb` in
-[simulator-iterate.md](./simulator-iterate.md).
+[simulator.md](../../android-simulator/references/simulator.md); network and radios in
+[simulator-network.md](../../android-simulator/references/simulator-network.md), Wear and the Data Layer in
+[simulator-wear.md](../../android-simulator/references/simulator-wear.md), restart, update, live reload and `adb` in
+[simulator-iterate.md](../../android-simulator/references/simulator-iterate.md).
 
 ### Draft viewer, prompts, and fallbacks
 
@@ -275,7 +275,7 @@ use inline renders, CLI `pngPath`s and chat-listed choices. Even after release,
 use only what the local `tools/list` / `prompts/list` advertises.
 
 The viewer and action rules match the remote
-[viewer contract](./catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks):
+[viewer contract](../../compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks):
 a viewer association is not a `resource_link`, fallbacks stay complete, and
 model context does not prove an action ran.
 
@@ -288,7 +288,7 @@ the same typed steps.
 The only form elicitation is `render_matrix` with `choose: true`; otherwise its
 labelled choices are text. Local stdio is credential-free and has no access-
 grant flow; the remote URL/code fallback is documented only in
-[`catalog-mcp.md`](./catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks).
+[`catalog-mcp.md`](../../compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks).
 
 ## Multi-workspace and worktrees
 

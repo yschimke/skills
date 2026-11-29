@@ -18,7 +18,7 @@ Over MCP, `simulator_launch` takes `pair` (the Wear APK), `dataLayer: "agent"` a
 
 | You want to check | Use |
 | --- | --- |
-| a screen of the app | a [wear-ui.md](./wear-ui.md) preview render (cheaper) |
+| a screen of the app | a [wear-ui.md](../../compose-preview/references/wear-ui.md) preview render (cheaper) |
 | navigation, the crown, the whole app | `launch wear.apk --control stdio`, `rotary` |
 | tiles, Wear Widgets, notifications, ongoing activities | `--launcher` / `--tile <service>` |
 | the app's ambient UI, or that it pauses when the screen sleeps | `ambient`, `palm`, `tilt` |

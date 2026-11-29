@@ -84,7 +84,7 @@ combine with other evidence, and how much confidence the result supports.
 
 ## Related
 
-- [`references/simulator.md`](./simulator.md) — in a running APK
+- [`references/simulator.md`](../../android-simulator/references/simulator.md) — in a running APK
   (`compose-preview launch`), the `permissions` command (`policy: deny`,
   `grant` / `deny` by name, or `policy: ask` to answer each request,
   including rationale and "don't ask again" paths; `pm grant` / `revoke`
@@ -92,12 +92,12 @@ combine with other evidence, and how much confidence the result supports.
   are answered. The
   Wi-Fi connect and Bluetooth enable dialogs are answered separately, by the
   `wifi` / `bluetooth` `request` policy: see
-  [`references/simulator-network.md`](./simulator-network.md).
+  [`references/simulator-network.md`](../../android-simulator/references/simulator-network.md).
 
 - [`references/data-products.md`](./data-products.md) — how data
   products are advertised, subscribed, and fetched; failure-code table
   (`DataProductUnknown` etc.) applies to `compose/permissions` too.
-- [`references/a11y.md`](./a11y.md) — pair permission-branch coverage
+- [`references/a11y.md`](../../compose-design-review/references/a11y.md) — pair permission-branch coverage
   with a11y checks on the same render.
 - [`references/permissions.md`](./permissions.md) — unrelated despite
   the name: agent-tool allowlists for the harness, not Android

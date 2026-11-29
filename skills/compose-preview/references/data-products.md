@@ -61,7 +61,7 @@ composePreview {
 
 That switches on `a11y/atf` (findings) and `a11y/hierarchy` (semantic
 tree). Other kinds will gain their own toggles as they ship — see
-[a11y.md](./a11y.md) for the a11y-specific knobs.
+[a11y.md](../../compose-design-review/references/a11y.md) for the a11y-specific knobs.
 
 A daemon advertises only the kinds whose producers it has wired. An
 agent calling a kind that isn't advertised gets `DataProductUnknown`.

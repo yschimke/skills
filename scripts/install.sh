@@ -51,11 +51,12 @@
 #   scripts/install.sh --skills compose-preview-review,compose-preview-ci
 #                                              # add the optional skills to the
 #                                              # default set (compose-preview,
-#                                              # compose-ui-builder)
-#   scripts/install.sh --all-skills            # install all four: compose-preview,
-#                                              # compose-ui-builder,
-#                                              # compose-preview-review,
-#                                              # compose-preview-ci
+#                                              # compose-ui-builder, compose-catalog,
+#                                              # compose-design-review,
+#                                              # android-simulator)
+#   scripts/install.sh --all-skills            # install all seven: the default
+#                                              # set plus compose-preview-review
+#                                              # and compose-preview-ci
 #   scripts/install.sh --with-skills           # refresh skill content even when
 #                                              # another tool (npx skills, a
 #                                              # plugin) installed it
@@ -137,14 +138,30 @@ COMPANION_SKILLS=(
   compose-preview-review
   compose-preview-ci
   compose-ui-builder
+  compose-catalog
+  compose-design-review
+  android-simulator
 )
 # Installed by default next to compose-preview. The rest are opt-in: each
 # skill's description loads into every agent session, and a long list of
 # near-miss skills pulls agents into reading the wrong one first. Pick more
 # with `--skills a,b` (or SKILLS=a,b) or `--all-skills` (ALL_SKILLS=1). Skills
 # this script installed before (they carry `.skill-version`) keep updating.
+# Split out of compose-preview: an install that has compose-preview gets these
+# too when it updates, wherever its skills came from (missing_split_skills).
+SPLIT_FROM_COMPOSE_PREVIEW=(
+  compose-catalog
+  compose-design-review
+  android-simulator
+)
+# compose-catalog, compose-design-review and android-simulator were split out of
+# compose-preview, so they stay in the default set: a default install keeps
+# everything compose-preview covered before the split.
 DEFAULT_COMPANION_SKILLS=(
   compose-ui-builder
+  compose-catalog
+  compose-design-review
+  android-simulator
 )
 SKILLS_REQUESTED="${SKILLS:-}"
 ALL_SKILLS="${ALL_SKILLS:-0}"
@@ -293,21 +310,47 @@ installed_repo_skills() {
 # CLI is done by now.
 update_skills_via_npx() {
   [[ "$SKILLS_VIA_NPX" == 1 ]] || return 0
-  local names=() name
+  local names=() added=() name
   # No mapfile: macOS runs `curl | bash` under bash 3.2.
   while IFS= read -r name; do names+=("$name"); done < <(installed_repo_skills)
   (( ${#names[@]} )) || return 0
+  # Updating compose-preview alone would drop the references that moved to its
+  # split-out skills, so add those it lacks.
+  while IFS= read -r name; do added+=("$name"); done < <(missing_split_skills "${names[@]}")
   if command -v npx >/dev/null 2>&1; then
     log "updating skills with npx skills: ${names[*]}"
-    npx -y skills update -g -y "${names[@]}" </dev/null >&2 && return 0
-    log "npx skills update failed; refreshing the skill files directly instead"
+    if npx -y skills update -g -y "${names[@]}" </dev/null >&2; then
+      (( ${#added[@]} )) || return 0
+      local flags=()
+      for name in "${added[@]}"; do flags+=(--skill "$name"); done
+      log "adding the skills split out of compose-preview: ${added[*]}"
+      npx -y skills add "$SKILLS_REPO" -g -y "${flags[@]}" </dev/null >&2 && return 0
+      log "npx skills add failed; installing those skill files directly instead"
+      names=()
+    else
+      log "npx skills update failed; refreshing the skill files directly instead"
+    fi
   else
     log "npx not found; refreshing the skill files directly instead"
   fi
   # Same content npx would fetch (this repo's main), copied over the existing
   # folders. No `.skill-version`, so npx still owns them once Node is back.
-  install_skills_bundle --in-place "${names[@]}" \
-    || log "could not refresh skills; later run: npx skills update -g ${names[*]}"
+  if install_skills_bundle --in-place "${names[@]+"${names[@]}"}" "${added[@]+"${added[@]}"}"; then
+    # npx links the skills it installs into each agent; these it never saw.
+    (( ${#added[@]} )) && link_skills_for_detected_hosts "${added[@]}"
+    return 0
+  fi
+  log "could not refresh skills; later run: npx skills update -g ${names[*]+"${names[*]}"}"
+}
+
+# missing_split_skills INSTALLED... — the SPLIT_FROM_COMPOSE_PREVIEW skills an
+# install with compose-preview lacks, one per line; nothing without it.
+missing_split_skills() {
+  skill_in_list compose-preview "$*" || return 0
+  local name
+  for name in "${SPLIT_FROM_COMPOSE_PREVIEW[@]}"; do
+    skill_in_list "$name" "$*" || printf '%s\n' "$name"
+  done
 }
 
 # ---- Per-host symlinks + legacy gemini-mirror cleanup ---------------------
@@ -372,8 +415,11 @@ cleanup_legacy_gemini_skill_links() {
 
 link_skills_for_detected_hosts() {
   # Run after the canonical bundles exist; otherwise the symlinks would dangle.
+  # With NAME arguments, link only those companions: the skills an npx-managed
+  # update had to install itself, which npx never linked.
   [[ -d "$SKILL_DIR" ]] || return 0
-  cleanup_legacy_gemini_skill_links
+  local only=("$@")
+  (( ${#only[@]} )) || cleanup_legacy_gemini_skill_links
   local owning_root; owning_root="$(dirname "$SKILL_DIR")"
   local host_dir name companion
   for host_dir in "claude:$HOME/.claude/skills" "codex:${CODEX_HOME:-$HOME/.codex}/skills"; do
@@ -384,8 +430,9 @@ link_skills_for_detected_hosts() {
     esac
     [[ "$dir" == "$owning_root" ]] && continue
     mkdir -p "$dir"
-    link_skill_into_dir "$host" "$dir" "$SKILL_DIR"
+    (( ${#only[@]} )) || link_skill_into_dir "$host" "$dir" "$SKILL_DIR"
     for name in "${COMPANION_SKILLS[@]}"; do
+      (( ${#only[@]} )) && ! skill_in_list "$name" "${only[*]}" && continue
       companion="$owning_root/$name"
       if [[ -d "$companion" ]]; then
         link_skill_into_dir "$host" "$dir" "$companion"

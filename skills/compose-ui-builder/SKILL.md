@@ -72,7 +72,7 @@ Report any capability that prevented one of those checks.
 The MCP Apps viewer, prompts and elicitation depend on the host as much as on
 the server. Discover them from `tools/list` and the client's capabilities, and
 use the text fallbacks in the
-[catalog MCP reference](../compose-preview/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks)
+[catalog MCP reference](../compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks)
 when they are absent.
 
 ## Core creation loop
@@ -153,8 +153,8 @@ Before creating or editing anything, orient yourself:
 The `ui_builder_*` tools are gated on **capabilities** — `ui-builder-read`,
 `ui-builder-write`, `ui-builder-export` — *not* implied by the
 `preview` / `live` / `playground` scope ladder. The handshake is the ordinary agent-grant one
-([server-access.md](../compose-preview/references/server-access.md),
-[catalog-mcp.md](../compose-preview/references/catalog-mcp.md)), plus:
+([server-access.md](../compose-catalog/references/server-access.md),
+[catalog-mcp.md](../compose-catalog/references/catalog-mcp.md)), plus:
 
 - **Ask for all three capabilities at once**, and `preview` scope, which costs
   nothing.

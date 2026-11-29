@@ -1,6 +1,6 @@
 ---
 name: compose-preview
-description: Render a Jetpack Compose or Compose Multiplatform @Preview to PNG and look at it. Use when asked to render, show or check what a composable, @Preview or Material/Wear library component looks like, to verify a Compose UI edit, to compare before/after, or to review previews against design guidelines. Also to run an Android APK without an emulator.
+description: Render a Jetpack Compose or Compose Multiplatform @Preview in the person's project to PNG and look at it. Use when asked to render, show or check what one of their composables or @Previews looks like, to verify a Compose UI edit, or to compare before/after.
 ---
 
 # Compose Preview
@@ -10,15 +10,17 @@ Robolectric, CMP Desktop via Skia). CLI, Gradle plugin and renderers ship from
 [compose-ai-tools](https://github.com/yschimke/compose-ai-tools); the MCP server
 from [compose-preview-server](https://github.com/yschimke/compose-preview-server).
 
+Related skills, each installed beside this one: **compose-catalog** for library components (Material
+3, Wear M3) with no project, **compose-design-review** to review UI against design guidelines and
+accessibility, and **android-simulator** to run a whole app.
+
 ## Render first
 
-For a request to render or show a preview, follow the short loop below. For a
-requested guidelines review, use
-[the review checklist](./references/design-guidelines.md) to choose the local,
-hosted or UI Builder lane before invoking tools. Published catalogs and
-server-homed designs use hosted tools first; a missing local checkout does not
-require cloning, Gradle or a cloud environment. If tools are unavailable,
-report blocked evidence and follow the integration's setup guidance.
+For a request to render or show a preview, follow the short loop below. A
+requested guidelines review belongs to the compose-design-review skill
+([its checklist](../compose-design-review/references/design-guidelines.md)). If
+tools are unavailable, report blocked evidence and follow the integration's
+setup guidance.
 
 With the local MCP server attached (compose-preview-server 3.78.0+), its
 `initialize` instructions say how to call it: `render_preview
@@ -57,12 +59,9 @@ fails.
 
 **Library components come from the catalog.** When the person names a
 library component (Material 3, Wear M3 `EdgeButton`, …) rather than one of
-their own previews, use the hosted catalog server (`compose-preview-catalog`):
-`catalog_list_previews`, then read the published snapshot with
-`resources/read`. Request `live` access only to change knobs with
-`catalog_render_preview`. **Never** add preview files to the person's project
-to show a library component unless they ask for one. See
-[catalog-mcp.md](./references/catalog-mcp.md#resourcesread-before-catalog_render_preview).
+their own previews, follow the compose-catalog skill: the hosted catalog's
+published snapshot, not a new preview file in their project
+([catalog-mcp.md](../compose-catalog/references/catalog-mcp.md#resourcesread-before-catalog_render_preview)).
 
 **Sweeps use hashes.** For more than one render (variants, devices, font
 scales, locales, a before/after check), pass `observe=hash` or use
@@ -71,26 +70,11 @@ only. Fetch pixels only for the final screen or the cells whose hash moved,
 or that you must judge by eye: one `render_preview` per such cell (its
 `overrides` or `uri`, `inline=false`) and one read of its `pngPath`.
 
-**Design guidelines review.** When asked to review a preview or catalog design
-against Android design guidance, read
-[design-guidelines.md](./references/design-guidelines.md). It covers keyless
-agent review, published results and the CLI's `compose-preview review` loop,
-including explicit surface selection, required pictures and incomplete
-coverage. A project with no guidelines of its own reviews against the shared
-rule packs chosen by what each preview draws (widgets need the widget packs
-and a `@LauncherWidgetPreview`), not a component catalog. It is in the default
-skill bundle; the optional PR-review bundle is not required.
-
-**Hand multi-render reviews to `design-reviewer`.** If a `design-reviewer`
-subagent is available (the compose-agent-plugins plugins ship one), delegate
-accessibility, font-scale, round-device and other matrix checks to it so the
-images stay out of your context, and relay its verdict and paths. Give it the
-subject, home/revision, catalog rules and requested coverage. Without one, run
-the same checklist yourself and report that delegation was unavailable.
-For a routine hash sweep, keep `contactSheet: false`. A requested visual
-guidelines comparison needs pixels: inspect its required frames even in your
-own context when no reviewer exists. Prefer only the relevant individual
-images or a bounded comparison sheet, and never claim visual coverage from
+**Design guidelines and accessibility reviews** follow the compose-design-review
+skill ([design-guidelines.md](../compose-design-review/references/design-guidelines.md),
+[a11y.md](../compose-design-review/references/a11y.md)), which also covers
+handing multi-render reviews to a `design-reviewer` subagent. For a routine hash
+sweep here, keep `contactSheet: false`, and never claim visual coverage from
 hashes alone.
 
 **After a source edit**, call `render_preview` again. `notify_file_changed` is
@@ -110,17 +94,12 @@ then read the entry's `pngPath`. Stale: `--force=<reason>`, once. See
 tools is a render: never a hand-built HTML, CSS or SVG mock. Report a failed
 render with its error.
 
-**Running the whole app, not one composable?** To drive or test an APK the
-way an emulator would (navigation, deep links, runtime permissions, foldable
-postures, a second display, offline or slow networks, BLE peripherals, home-screen
-widgets, a Wear app with its tiles, ambient mode and phone sync), or to see an
-edit running with live reload (`launch --project`, `reload`), use
-`compose-preview launch <app.apk>` or the MCP `simulator_*` tools: Robolectric's
-simulator, no emulator or device. Read [simulator.md](./references/simulator.md)
-first; a `@Preview` render stays the cheaper check for a single screen.
-To run the app's existing instrumentation tests (`src/androidTest`) the same
-way, use `./gradlew :app:simulatorDebugAndroidTest` and read its
-`results.json` ([simulator-tests.md](./references/simulator-tests.md)).
+**Running the whole app, not one composable?** Navigation, deep links, runtime
+permissions, folds, networks, Wear tiles and phone sync, live reload or the
+app's androidTest suite belong to the android-simulator skill
+([simulator.md](../android-simulator/references/simulator.md)): Robolectric's
+simulator, no emulator or device. A `@Preview` render stays the cheaper check
+for a single screen.
 
 **Not previewable** (takes a ViewModel or injected service)? Propose extracting
 a stateless inner composable and preview that
@@ -148,7 +127,7 @@ verifies:
   error blocks. Don't restore old screenshots or tune the UI to match them.
 - **Mind the catalog version.** A hosted catalog renders one fixed library
   version, which may differ from the project's `libs.versions.toml`. See
-  [catalog-mcp.md § Choosing a component](./references/catalog-mcp.md#choosing-a-component-with-a-platform-skill).
+  [catalog-mcp.md § Choosing a component](../compose-catalog/references/catalog-mcp.md#choosing-a-component-with-a-platform-skill).
 
 **Migration workflow.** Before editing, `find_previews_for_file` for each file
 and record a baseline with `render_preview observe=hash`. Make the platform
@@ -168,14 +147,8 @@ Read only what the task needs.
 | CLI commands, `--filter`/`--id`/`--force`, `counts` buckets, render filenames, SVG output, Gradle tasks, `build-brief` for non-preview builds | [cli.md](./references/cli.md) |
 | **Which MCP server** (local vs hosted `https://preview.coo.ee/mcp`); local server setup, tools, history, multi-workspace, **troubleshooting** | [mcp.md](./references/mcp.md) |
 | Interaction loop: semantic refs, `observe` modes, `diff_semantics`, crop, `render_matrix` (variants/matrix), record → test, failure `kind`s | [agent-loop.md](./references/agent-loop.md) |
-| Accessibility (ATF, `compose-preview a11y`) | [a11y.md](./references/a11y.md) |
 | Per-render data (a11y, layout, recomposition, SVG) | [data-products.md](./references/data-products.md) |
 | Multi-preview, GIFs, `@SettledPreview`, scrolling captures | [capture-modes.md](./references/capture-modes.md) |
-| Run an APK in the simulator (`launch`, `simulator_*`): drive an app, adb equivalents, form factors, folds, multiple displays, home screen and widgets, permission `ask` policy, Play services state, sign-in (Credential Manager, Sign in with Google, biometric), backup / restore to a new phone and zero-tap sign-in restore (Restore Credentials, `--screen-lock`), Firebase (Local Emulator Suite, FCM, Remote Config, Analytics, Crashlytics) | [simulator.md](./references/simulator.md) |
-| Simulator network modes, real-traffic gating, Wi-Fi requests, Bluetooth / BLE / GATT | [simulator-network.md](./references/simulator-network.md) |
-| Simulator on Wear: watch face, tiles, notifications, ambient and screen power, `--pair`, `--data-layer agent`, `ChannelClient`, companion devices | [simulator-wear.md](./references/simulator-wear.md) |
-| Simulator edit-run loop: `restart`, `update`, live reload (`--project`, `reload`, `--live`), `--adb` | [simulator-iterate.md](./references/simulator-iterate.md) |
-| Run the app's existing androidTest suite in the simulator: `simulatorDebugAndroidTest`, `--instrument`, `--tests`, JSON results, `--pool`, `--shards` | [simulator-tests.md](./references/simulator-tests.md) |
 | Wear Compose UI / Wear Tiles | [wear-ui.md](./references/wear-ui.md), [wear-tiles.md](./references/wear-tiles.md) |
 | CMP `:shared` modules | [cmp-shared.md](./references/cmp-shared.md) |
 | Android XML drawables / icons | [resource-previews.md](./references/resource-previews.md) |
@@ -183,11 +156,15 @@ Read only what the task needs.
 | Editable override knobs | [override-knobs.md](./references/override-knobs.md) |
 | Display filters | [display-filters.md](./references/display-filters.md) |
 | Remote Compose, `compose-preview rc` | [remote-compose.md](./references/remote-compose.md) |
-| Hosted catalog MCP tools and grant flow (`serve`, no checkout) | [catalog-mcp.md](./references/catalog-mcp.md) |
-| Gated server access (`compose-preview auth request`) | [server-access.md](./references/server-access.md) |
 | Agent allowlists, staging PNGs | [permissions.md](./references/permissions.md) |
 | Cloud sandboxes | [agent-cloud.md](./references/agent-cloud.md) |
 | VS Code extension (humans) | [vscode.md](./references/vscode.md) |
+
+Moved to their own skills: the simulator references to
+[android-simulator](../android-simulator/SKILL.md), design guidelines and
+accessibility to [compose-design-review](../compose-design-review/SKILL.md),
+and the hosted catalog and server access to
+[compose-catalog](../compose-catalog/SKILL.md).
 
 CI and PR review are the opt-in [compose-preview-ci](../compose-preview-ci/SKILL.md)
 and [compose-preview-review](../compose-preview-review/SKILL.md) skills;
@@ -204,5 +181,5 @@ ignored.
 | A PR that changes UI, and the repo has no preview CI | "I can set up CI that posts before/after renders on PRs." Needs the review skills: `scripts/install.sh --skills compose-preview-review,compose-preview-ci`, or `/plugin install compose-review@compose-agent-plugins`. |
 | Reviewing a UI PR | "I can render base and head and diff them for this review." Same review skills as above. |
 | They want to browse every preview themselves | "`compose-preview browse` or the [VS Code extension](./references/vscode.md) shows them all." |
-| They need navigation or a running app | "I can run the whole app without an emulator." See [simulator.md](./references/simulator.md). |
+| They need navigation or a running app | "I can run the whole app without an emulator." The android-simulator skill ([simulator.md](../android-simulator/references/simulator.md)). |
 | They want to design a new screen rather than edit code | "The UI Builder can design it with you first: <https://ui.coo.ee/start>." |
