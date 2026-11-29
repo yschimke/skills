@@ -35,8 +35,9 @@
 # wrote under ~/.gemini/skills/ or ~/.gemini/antigravity/skills/ (regular
 # directories and files are left alone).
 #
-# Also symlinks ~/.local/bin/compose-preview so the CLI is on PATH without
-# the consumer having to know the skill-bundle layout. Idempotent: rerunning
+# Also symlinks ~/.local/bin/compose-preview (and compose-render, its name from
+# 2.105.0) so the CLI is on PATH without the consumer having to know the
+# skill-bundle layout. Idempotent: rerunning
 # with the same version is a no-op; passing no VERSION resolves the latest
 # release and replaces whatever is installed.
 #
@@ -1239,6 +1240,27 @@ repair_mcp_host_entries() {
     || log "warning: 'compose-preview mcp repair' failed; run it by hand"
 }
 
+# ---- compose-render launcher ----------------------------------------------
+#
+# Releases from 2.105.0 ship bin/compose-render, the CLI's name going forward,
+# beside bin/compose-preview (now a deprecated alias). Link it wherever
+# compose-preview is linked when the installed release has it; an older release
+# gets no link, and a link this script made for a newer one is removed.
+
+link_render_launcher() {
+  local target="$CLI_DEST/compose-preview-${VERSION}/bin/compose-render"
+  if [[ -x "$target" ]]; then
+    ln -sfn "../cli/compose-preview-${VERSION}/bin/compose-render" "$CLI_HOME/bin/compose-render"
+    ln -sfn "$target" "$BIN_DIR/compose-render"
+    log "symlinked $BIN_DIR/compose-render -> $target"
+    return 0
+  fi
+  rm -f "$CLI_HOME/bin/compose-render"
+  local current; current="$(readlink "$BIN_DIR/compose-render" 2>/dev/null || true)"
+  [[ "$current" == "$CLI_DEST"/* ]] && rm -f "$BIN_DIR/compose-render"
+  return 0
+}
+
 # ---- Same-version short-circuit ------------------------------------------
 # Refreshes any symlinks the caller might have blown away and refreshes the
 # skill bundles from upstream (cheap — install_skills_bundle is a no-op when
@@ -1250,6 +1272,7 @@ if [[ "$INSTALLED_VERSION" == "$VERSION" && -x "$LAUNCHER" ]]; then
   mkdir -p "$CLI_HOME/bin" "$BIN_DIR"
   ln -sfn "../cli/compose-preview-${VERSION}/bin/compose-preview" "$SKILL_LAUNCHER"
   ln -sfn "$LAUNCHER" "$BIN_DIR/compose-preview"
+  link_render_launcher
   "$LAUNCHER" --help >/dev/null 2>&1 || die "installed launcher is broken: $LAUNCHER"
   [[ "$CLI_ONLY" == 1 ]] || link_skills_for_detected_hosts
   prune_old_cli_versions
@@ -1353,6 +1376,7 @@ log "skill bundle launcher: $SKILL_LAUNCHER"
 mkdir -p "$BIN_DIR"
 ln -sfn "$LAUNCHER" "$BIN_DIR/compose-preview"
 log "symlinked $BIN_DIR/compose-preview -> $LAUNCHER"
+link_render_launcher
 
 # ---- Smoke test -----------------------------------------------------------
 
