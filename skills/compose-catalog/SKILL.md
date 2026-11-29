@@ -5,7 +5,7 @@ description: Look up and render library Compose components (Material 3, Wear Mat
 
 # Compose catalog
 
-The hosted component catalogs (`https://preview.coo.ee/mcp`, or another `compose-preview serve`
+The hosted component catalogs (`https://preview.coo.ee/mcp`, or another `compose-render serve`
 deployment) publish renders of library components. Use them for library components; use the
 `compose-preview` skill for the person's own `@Preview`s.
 
@@ -35,7 +35,7 @@ problem, not an expired grant: report it and don't clone the catalog or start a 
 | Topic | Read |
 | --- | --- |
 | The tool surface, scopes, `resources/read` vs `catalog_render_preview`, observations, the viewer, choosing between components with a platform skill, history and flakes | [catalog-mcp.md](./references/catalog-mcp.md) |
-| Getting a grant: scopes, what to ask for, `compose-preview auth request`, what will not work | [server-access.md](./references/server-access.md) |
+| Getting a grant: scopes, what to ask for, `compose-render auth request`, what will not work | [server-access.md](./references/server-access.md) |
 
 To review a catalog render against design guidelines, use the `compose-design-review` skill. To
 design a screen from catalog components, use `compose-ui-builder`.

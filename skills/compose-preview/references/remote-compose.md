@@ -255,20 +255,20 @@ be bare strings (`"fillMaxWidth"`). Expressions are infix strings referring to v
 a valid, playable, 17-byte header-only document. So does a *generation-library entry*, which wraps
 the real document under a `json` key beside its prose metadata. Nothing downstream complains: the
 bytes are a real document, a bundle packs them, a player replays them, and the preview renders
-blank. `compose-preview rc compile` refuses a document with no `root` for exactly this reason —
+blank. `compose-render rc compile` refuses a document with no `root` for exactly this reason —
 if you are calling the parser directly, check for `root` yourself.
 
 Also: **compiling is not rendering.** The parser runs on a platform whose text measurement and path
 parsing are stubs, so a document whose layout depends on measured text compiles cleanly and still
 has to be measured by a real player before its bounds mean anything.
 
-### `compose-preview rc`
+### `compose-render rc`
 
 ```
-compose-preview rc compile <doc.json> -o <doc.rc>   authoring JSON -> binary document
-compose-preview rc dump <doc.rc> [--compact]        binary document -> document JSON
-compose-preview rc dump <dir>                       every .rc under <dir> -> <stem>.rc.json
-compose-preview rc header <doc.rc> [--json]         declared size, profile, version — no inflate
+compose-render rc compile <doc.json> -o <doc.rc>   authoring JSON -> binary document
+compose-render rc dump <doc.rc> [--compact]        binary document -> document JSON
+compose-render rc dump <dir>                       every .rc under <dir> -> <stem>.rc.json
+compose-render rc header <doc.rc> [--json]         declared size, profile, version — no inflate
 ```
 
 Offline: no daemon, no Gradle, no project. `rc dump` on a `.rc` you pulled out of a bundle with
@@ -279,7 +279,7 @@ document plays in one host and is blank in another, because a player refuses a p
 implement by drawing nothing:
 
 ```
-$ compose-preview rc header sticker.rc
+$ compose-render rc header sticker.rc
 version              1.1.0
 size                 300 x 300
 contentDescription   Simple Timer

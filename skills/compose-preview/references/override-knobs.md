@@ -97,13 +97,13 @@ can enumerate *what is editable* before editing anything.
 
 ```sh
 # Re-render a PUBLISHED bundle with new values. No source, no Gradle, no rebuild.
-compose-preview bundle render ./bundle.png --knob title="Groceries" --knob size=xl -o out/
+compose-render bundle render ./bundle.png --knob title="Groceries" --knob size=xl -o out/
 ```
 
 ```sh
 # Serve it and edit interactively: the viewer's Overrides panel lists every
 # declared knob, and each edit re-renders. The same values work as URL params.
-compose-preview serve --bundle app=./bundle.png
+compose-render serve --bundle app=./bundle.png
 #   → /p/<id>?knob.title=Groceries&knob.size=xl
 ```
 

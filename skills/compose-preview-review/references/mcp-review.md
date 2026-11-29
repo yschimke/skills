@@ -18,7 +18,7 @@ two-worktree shape, but driven over MCP.
   workspaces, watch the relevant module on each, compare across.
 
 For a one-shot "render base, render head, post a comment, done" review,
-`compose-preview show --json` in two worktrees is still simpler.
+`compose-render show --json` in two worktrees is still simpler.
 
 ## Two-workspace flow
 
@@ -35,8 +35,8 @@ For a one-shot "render base, render head, post a comment, done" review,
    one-time cost that subsequent renders amortise.
 
    ```bash
-   compose-preview mcp install --project /abs/path/to/your-repo
-   compose-preview mcp install --project /abs/path/to/your-repo/../_pr_base
+   compose-render mcp install --project /abs/path/to/your-repo
+   compose-render mcp install --project /abs/path/to/your-repo/../_pr_base
    ```
 
 3. **Register both workspaces.** From the agent, after `initialize`:
@@ -149,7 +149,7 @@ hard-links the object database).
 ## See also
 
 - [`compose-preview/references/mcp.md`](../../compose-preview/references/mcp.md) —
-  setup of the MCP server itself, `compose-preview mcp install/serve/doctor`.
+  setup of the MCP server itself, `compose-render mcp install/serve/doctor`.
 - [`agent-pr.md`](./agent-pr.md) — CLI-driven review, agent-authored PRs,
   comment style, image hosting choices.
 - [**compose-preview-ci** skill](../../compose-preview-ci/SKILL.md) — `compose-preview/main` baselines

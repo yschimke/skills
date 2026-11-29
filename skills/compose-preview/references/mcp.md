@@ -14,7 +14,7 @@ Most confusion is local instructions aimed at the hosted server, or the reverse.
 | | **Local daemon MCP** (this file) | **Hosted catalog MCP** ([catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md)) |
 | --- | --- | --- |
 | What it renders | *your* project's `@Preview`s, on your machine | published library catalogs (Material 3, Wear M3, …) and UI Builder designs |
-| Launched as | `compose-preview mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-preview serve` host's `/mcp`) |
+| Launched as | `compose-preview mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-render serve` host's `/mcp`) |
 | Tools | `render_preview`, `render_matrix`, `find_previews_for_file`, … | `catalog_*` and `ui_builder_*` |
 | Needs a checkout | yes | no |
 | Credential | none: it is your machine | a scoped grant, always ([server-access.md](../../compose-catalog/references/server-access.md)) |
@@ -52,7 +52,7 @@ Before reaching for `mcp install`, killing a daemon, or restarting the host,
 run:
 
 ```bash
-compose-preview mcp doctor
+compose-render mcp doctor
 ```
 
 The doctor names the corrective action (or "no action needed") for every
@@ -106,18 +106,18 @@ You want any of:
   PR review; see [`compose-preview-review/references/mcp-review.md`](../../compose-preview-review/references/mcp-review.md)).
 
 If you just want a one-shot render or a CI diff comment, the CLI
-(`compose-preview show --json`) is simpler and has the same render engine
+(`compose-render show --json`) is simpler and has the same render engine
 behind it. Reach for MCP when the loop is long-lived.
 
 ## Setup
 
-The `compose-preview` CLI bundles the local MCP server: no second download, no
+The `compose-render` CLI bundles the local MCP server: no second download, no
 manual classpath. Install the CLI first ([setup.md](./setup.md)), then, from the
 project root:
 
 ```bash
-compose-preview mcp install   # prepares every plugin-applied module, registers with each detected host
-compose-preview mcp doctor    # verifies per-module state (descriptor present, enabled=true)
+compose-render mcp install   # prepares every plugin-applied module, registers with each detected host
+compose-render mcp doctor    # verifies per-module state (descriptor present, enabled=true)
 ```
 
 Use **one** registration route. The `compose-preview` plugin from
@@ -133,12 +133,12 @@ Every host entry is global: `<stable launcher> mcp serve`, with no `--project`
 defaults to the current Gradle root). The launcher is the stable absolute path,
 such as `~/.local/bin/compose-preview`, never a versioned
 `compose-preview-<version>/bin/` directory that the next upgrade deletes.
-`compose-preview mcp register` registers hosts without touching Gradle.
+`compose-render mcp register` registers hosts without touching Gradle.
 
 If a host fails to start the server with `ENOENT` on a
 `.../compose-preview-<version>/bin/compose-preview` path, or every session is
-pinned to one project, run `compose-preview update` (it runs
-`compose-preview mcp repair`), or `compose-preview mcp repair` directly.
+pinned to one project, run `compose-render update` (it runs
+`compose-render mcp repair`), or `compose-render mcp repair` directly.
 
 Beyond host registration, `mcp install` does three things behind the scenes:
 
@@ -216,7 +216,7 @@ for the full table) cover the rest:
 ### Apps in the simulator: `simulator_*`
 
 The local server can also run a whole APK in Robolectric's simulator, over
-`compose-preview launch <apk> --control stdio`. These tools come from
+`android-simulator <apk> --control stdio`. These tools come from
 [compose-preview-mcp](https://github.com/yschimke/compose-preview-mcp/blob/main/docs/LOCAL_MCP.md),
 which `compose-preview mcp serve` resolves; they ship in its next release after
 v4.12.0 and need a CLI with `launch` (v2.75.0 or later; `network`, `dataLayer`,
@@ -268,7 +268,7 @@ and an Android SDK. The worked flow, the command table and the limits are in
 
 **Requires** a compose-preview-server release after v3.74.0 containing #1126
 and #1130 (viewer/resources) and #1128 (prompts, variant choice), and — for
-local file lookup/path results — a `compose-preview` CLI distribution that
+local file lookup/path results — a `compose-render` CLI distribution that
 ships compose-preview-server#1124 after compose-ai-tools#5583's split. None is
 released yet. **Until then**, treat every item in this section as absent and
 use inline renders, CLI `pngPath`s and chat-listed choices. Even after release,

@@ -15,12 +15,12 @@ time is the expensive part.
 ## Availability
 
 The loop ships in **compose-ai-tools v0.14.0**. Check your bundle with
-`compose-preview --version` (and `compose-preview doctor` to compare
-against the latest release); `compose-preview update` re-runs the
+`compose-render --version` (and `compose-render doctor` to compare
+against the latest release); `compose-render update` re-runs the
 installer if you're behind.
 
 All of the tools below are exposed both through the MCP server (see
-[mcp.md](./mcp.md)) and the `compose-preview` CLI. Semantic *input*
+[mcp.md](./mcp.md)) and the `compose-render` CLI. Semantic *input*
 (clicking/typing by ref) resolves on **both Desktop (Skiko) and Android
 (Robolectric)** as of v0.14.0 — a target that resolves to no node (or
 more than one) is reported unmatched and the input is dropped, so check

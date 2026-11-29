@@ -28,14 +28,14 @@ and evidence.
    can use the installed CLI's local lane:
 
    ```sh
-   compose-preview design render --local --document ui-builder/designs/home.uid \
+   compose-render design render --local --document ui-builder/designs/home.uid \
      --catalog catalog.bundle -o design.png
    ```
 
    Supply repeatable `--components <catalog>=<components.json>` records and
    `--assets <dir>` when required. A multi-design collection needs the editor's
    supported single-design export first; preserve its original home. Check
-   `compose-preview design --help` for the installed version. A compiler or
+   `compose-render design --help` for the installed version. A compiler or
    missing-frame diagnostic is a failed render, not visual evidence.
 4. Inspect actual design and reference pictures at matching device, density,
    theme and state. Compare layout, spacing, typography, components and
@@ -51,7 +51,7 @@ and evidence.
    existing components, state, navigation and accessibility conventions:
 
    ```sh
-   compose-preview design export --local --document ui-builder/designs/home.uid \
+   compose-render design export --local --document ui-builder/designs/home.uid \
      -o generated/HomeScreen.kt
    ```
 

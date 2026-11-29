@@ -1,6 +1,6 @@
 # Hosted catalog MCP (a remote preview server, over MCP)
 
-The **hosted** compose-preview MCP server: a `compose-preview serve`
+The **hosted** compose-preview MCP server: a `compose-render serve`
 deployment's `/mcp` endpoint, for library catalogs and UI Builder designs with
 no checkout. The public one is `https://preview.coo.ee/mcp`. Which server to
 use, the local-vs-hosted comparison, and which hosted URL to configure are in [mcp.md § Which MCP server](../../compose-preview/references/mcp.md#which-mcp-server).
@@ -34,7 +34,7 @@ availability. A network error alone does not establish an expired server grant.
 the scopes, what to ask for, what an approver can and cannot do, and why you
 never ask for the server's own `--token`. **Read it first; all of it applies
 here.** The only thing this file adds is that a client which speaks MCP and
-nothing else does not need the `compose-preview auth` CLI:
+nothing else does not need the `compose-render auth` CLI:
 
 1. `tools/call request_access` — optionally `scope`, `ttlSeconds`, `label`,
    `capabilities`. Returns `approveUrl`, `userCode`, and a `deviceSecret` to

@@ -51,7 +51,7 @@ At the start of each session, check and report before deep work starts:
   typically pinned to 17);
 - when Android previews are in scope, the Android SDK, with `ANDROID_HOME` or
   `sdk.dir` set;
-- `compose-preview doctor` and `./gradlew --version` (the wrapper must reach
+- `compose-render doctor` and `./gradlew --version` (the wrapper must reach
   its distribution and dependency hosts).
 
 Report it in one line, for example
@@ -138,7 +138,7 @@ Four things that bite in a proxied sandbox and look like unrelated failures:
 
   ```bash
   ./gradlew help          # downloads the distribution once
-  compose-preview doctor
+  compose-render doctor
   ```
 
 ## Rendering a project that compiles against a very new SDK

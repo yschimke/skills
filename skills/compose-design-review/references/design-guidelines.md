@@ -37,7 +37,7 @@ never claim an audit ran without evidence.
 | UI Builder design | `ui_builder_get_design`, its home and revision, then `ui_builder_get_guidelines` when advertised | `ui_builder_guidelines_prompt`, judged with your own model; record through `ui_builder_record_guidelines` where allowed |
 | Local `@Preview`s | Existing `build/compose-previews/guidelines.json` and applicable catalog rules, if present | `preview_guidelines_prompt` on the local server, with explicit `surface` and a batch of `previews` |
 | Hosted catalog preview | `catalog_list_data_products`, then `catalog_get_preview_data` with `kind: "guidelines/result"` when listed | Inspect the published result and its render; use only review/render tools that this host advertises |
-| CLI without preview MCP | `compose-preview --help`, the module's rules and existing report | [`compose-preview review`](#cli-the-review-loop), judged with your own model; `compose-preview guidelines` only for a requested provider run with a key |
+| CLI without preview MCP | `compose-render --help`, the module's rules and existing report | [`compose-render review`](#cli-the-review-loop), judged with your own model; `compose-render guidelines` only for a requested provider run with a key |
 
 Keep detailed discussion at the recorded home: server comments for a
 server-homed design, its linked PR or issue for a repo-homed design. Publishing
@@ -87,7 +87,7 @@ Use the module's discovered `build/compose-previews/ui-builder.guidelines.json`
 or pass `guidelines` with the project's chosen catalog file or URL. Before
 choosing rules yourself, look for one the project already uses: a committed
 `ui-builder.guidelines.json` (module, then repository root), a
-`*.guidelines.json` that a CI workflow passes to `compose-preview review` (for
+`*.guidelines.json` that a CI workflow passes to `compose-render review` (for
 example a preview-audit workflow), and the project's agent notes. Reuse that
 file, adding packs to it, rather than committing a second one, so local and CI
 reviews ask the same rules.
@@ -151,15 +151,15 @@ that tool records UI Builder design verdicts, not preview results.
 
 ### CLI: the review loop
 
-`compose-preview review` (compose-preview 2.46.0 and later; check
-`compose-preview help --all`) is the CLI's keyless lane. It renders the
+`compose-render review` (compose-preview 2.46.0 and later; check
+`compose-render help --all`) is the CLI's keyless lane. It renders the
 selection, batches it and writes each request a model would be sent to a file,
 so you judge it with your own model. It takes the same selection as `render`
 and `show` (`--module`, `--filter`, `--id`, `--changed-only`, `--id-file`) and
 the same `--surface` and `--guidelines` as `guidelines`:
 
 ```sh
-compose-preview review --filter ListScreenPreview --surface screen \
+compose-render review --filter ListScreenPreview --surface screen \
   --guidelines path/to/ui-builder.guidelines.json --annotate
 ```
 
@@ -217,11 +217,11 @@ is `guidelines`, or `review --backend openrouter` (capped at $0.25 unless
 `--max-cost` says otherwise):
 
 ```sh
-compose-preview guidelines --filter ListScreenPreview --surface screen \
+compose-render guidelines --filter ListScreenPreview --surface screen \
   --guidelines path/to/ui-builder.guidelines.json --json --annotate --max-cost 0.10
 ```
 
-`compose-preview guidelines models` lists the OpenRouter `--model` ids that
+`compose-render guidelines models` lists the OpenRouter `--model` ids that
 read pictures and keep to a reply schema, cheapest first, with prices per
 million tokens. It needs no key.
 
@@ -231,12 +231,12 @@ OpenAI endpoint, a local Ollama or LM Studio, or a LiteLLM proxy, use
 endpoint's own model id:
 
 ```sh
-compose-preview review --backend openai --base-url http://localhost:11434/v1 \
+compose-render review --backend openai --base-url http://localhost:11434/v1 \
   --model llava:13b --filter ListScreenPreview --surface screen
 ```
 
 Its key comes from `COMPOSE_PREVIEW_MODEL_KEY`, else the one the person stored
-for that endpoint with `compose-preview guidelines key set --for <base-url>`.
+for that endpoint with `compose-render guidelines key set --for <base-url>`.
 A localhost endpoint needs none. Such an endpoint reports no cost, so
 `--max-cost` cannot stop the run: narrow the selection instead. It has no
 `--checker jev`.
@@ -245,14 +245,14 @@ The CLI writes `build/compose-previews/guidelines.json` and optional
 `*.guidelines.png` overlays. Results are cached per backend, so a verdict from
 one endpoint never answers for another. The OpenRouter key comes from
 `COMPOSE_PREVIEW_OPENROUTER_KEY`, else from the person's credentials file,
-which they fill with `compose-preview guidelines key set` in their own
+which they fill with `compose-render guidelines key set` in their own
 terminal. A stored key, OpenRouter's or an endpoint's, is used only for a
 project they trusted, at the terminal prompt or with
-`compose-preview guidelines key trust <dir>`. Without a terminal the CLI
+`compose-render guidelines key trust <dir>`. Without a terminal the CLI
 refuses and names that command and the variable that would work instead:
 relay them to the person. Never run `key set` or `key trust` for them, read
 the credentials file, or pass, print or write a key yourself.
-`compose-preview guidelines key status` (with `--for <base-url>` for an
+`compose-render guidelines key status` (with `--for <base-url>` for an
 endpoint) shows where a key comes from without revealing it.
 Do not invoke a second provider just to review when the agent can judge the
 keyless prompt or `review`. Without a key or guidelines tools, inspect source, measured

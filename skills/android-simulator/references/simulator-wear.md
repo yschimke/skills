@@ -9,7 +9,7 @@ The Wear half of [simulator.md](./simulator.md). A Wear APK (a required
 and the design doc
 [`SIMULATOR_DATALAYER.md`](https://github.com/yschimke/compose-ai-tools/blob/main/docs/design/SIMULATOR_DATALAYER.md).
 
-Everything here except `--pair` is newer than CLI v2.75.0: check `compose-preview launch --help`.
+Everything here except `--pair` is newer than CLI v2.75.0: check `android-simulator --help`.
 Over MCP, `simulator_launch` takes `pair` (the Wear APK), `dataLayer: "agent"` and `fingerprint`;
 `simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_restart` and
 `simulator_update` take `device: "watch"`; and `simulator_command` takes `dataLayer`, `companion`,
@@ -107,7 +107,7 @@ frame-rate cap, so judge the app's own ambient UI from the screenshot.
 
 ## A paired phone and watch
 
-`compose-preview launch phone.apk --pair wear.apk --control stdio` runs the watch in a second
+`android-simulator phone.apk --pair wear.apk --control stdio` runs the watch in a second
 simulator (`--pair-qualifiers` for its display) and joins the two over a simulated Wearable Data
 Layer. `DataClient`, `MessageClient`, `NodeClient` and `CapabilityClient` answer from the
 simulator instead of Play services, so data items, messages, requests and capabilities reach the

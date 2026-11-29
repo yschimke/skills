@@ -82,13 +82,13 @@ optional. **If the result says it is stale**, make exactly one more call with
 `force: {"reason": "<why>"}`. **Never** run `./gradlew`, `clean`, or delete
 `build/` dirs to chase a render; if a forced render is still wrong, read
 [mcp.md § Troubleshooting](./references/mcp.md#troubleshooting-first--when-not-to-act)
-(start with `compose-preview mcp doctor`).
+(start with `compose-render mcp doctor`).
 
 **Details on request.** Add `details: ["a11y", "layout"]` only when the
 person asks about accessibility or layout. `observe=png` returns inline pixels
 for clients that can't read files.
 
-**No MCP tool?** Use the CLI: `compose-preview show --json --filter <Name>`,
+**No MCP tool?** Use the CLI: `compose-render show --json --filter <Name>`,
 then read the entry's `pngPath`. Stale: `--force=<reason>`, once. See
 [cli.md](./references/cli.md). On either path, only output from the render
 tools is a render: never a hand-built HTML, CSS or SVG mock. Report a failed
@@ -107,7 +107,9 @@ a stateless inner composable and preview that
 
 ## Install / update (only if missing)
 
-Check with `compose-preview --version`. If it's missing, run this skill's stub,
+The CLI is `compose-render` from release 2.105.0; `compose-preview` is the same CLI under its
+old name, still installed beside it, and the one to use on an older release. Check with
+`compose-render --version`. If it's missing, run this skill's stub,
 `bash <this skill's dir>/scripts/compose-preview --version`: its first run
 installs the CLI and puts it on `PATH`. Every other route, updating, and the
 Gradle plugin are in [setup.md](./references/setup.md); MCP wiring (the local
@@ -155,7 +157,7 @@ Read only what the task needs.
 | Runtime permissions per render | [runtime-permissions.md](./references/runtime-permissions.md) |
 | Editable override knobs | [override-knobs.md](./references/override-knobs.md) |
 | Display filters | [display-filters.md](./references/display-filters.md) |
-| Remote Compose, `compose-preview rc` | [remote-compose.md](./references/remote-compose.md) |
+| Remote Compose, `compose-render rc` | [remote-compose.md](./references/remote-compose.md) |
 | Agent allowlists, staging PNGs | [permissions.md](./references/permissions.md) |
 | Cloud sandboxes | [agent-cloud.md](./references/agent-cloud.md) |
 | VS Code extension (humans) | [vscode.md](./references/vscode.md) |
@@ -180,6 +182,6 @@ ignored.
 |---|---|
 | A PR that changes UI, and the repo has no preview CI | "I can set up CI that posts before/after renders on PRs." Needs the review skills: `scripts/install.sh --skills compose-preview-review,compose-preview-ci`, or `/plugin install compose-review@compose-agent-plugins`. |
 | Reviewing a UI PR | "I can render base and head and diff them for this review." Same review skills as above. |
-| They want to browse every preview themselves | "`compose-preview browse` or the [VS Code extension](./references/vscode.md) shows them all." |
+| They want to browse every preview themselves | "`compose-render browse` or the [VS Code extension](./references/vscode.md) shows them all." |
 | They need navigation or a running app | "I can run the whole app without an emulator." The android-simulator skill ([simulator.md](../android-simulator/references/simulator.md)). |
 | They want to design a new screen rather than edit code | "The UI Builder can design it with you first: <https://ui.coo.ee/start>." |

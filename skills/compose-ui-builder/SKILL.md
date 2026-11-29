@@ -5,7 +5,7 @@ description: Design or edit a screen or Wear widget in the Compose UI Builder ov
 
 # Compose UI Builder
 
-The UI builder is an authoring surface served by `compose-preview serve`: a
+The UI builder is an authoring surface served by `compose-render serve`: a
 design is a **document of catalog components**, edited by an operation log, and
 exported as Compose Kotlin (or PNG/SVG). A person edits it in the browser at
 `/ui-builder/<catalog>/<designId>`; you edit the same live document over the

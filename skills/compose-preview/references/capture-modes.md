@@ -182,7 +182,7 @@ composition, and both get what they asked for.
 - `maxMs` is clamped to 5000ms.
 
 Batch renders honour the settle on **both** backends (Android/Robolectric and
-CMP Desktop). `compose-preview serve` honours it on the Android backend; the
+CMP Desktop). `compose-render serve` honours it on the Android backend; the
 desktop daemon does not yet, so a settled CMP preview viewed live still shows
 its first frame while its published PNG is settled
 ([#4238](https://github.com/yschimke/compose-ai-tools/issues/4238)).
@@ -256,7 +256,7 @@ annotation class ElevatedStickerPreview
 ### Where it applies
 
 Every render lane — Android (Robolectric) and CMP Desktop, batch and the
-**live** daemon lane (`compose-preview serve`, the VS Code panel) alike — grows
+**live** daemon lane (`compose-render serve`, the VS Code panel) alike — grows
 the canvas by the same dp, so a gutter never moves the published bounds on one
 lane and not the other, and a preview does not change size when a viewer toggles
 PNG↔Live. It reaches:

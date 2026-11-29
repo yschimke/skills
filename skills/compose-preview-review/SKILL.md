@@ -18,7 +18,7 @@ This skill assumes the **compose-preview** skill is installed — it owns
 the renderer, CLI, and Gradle plugin. Hosted catalog and UI Builder guidelines
 reviews use its checklist without requiring a local CLI or Gradle checkout.
 For local rendering workflows, check first with
-`compose-preview --version`; if it's missing,
+`compose-render --version`; if it's missing,
 follow its [setup reference](../compose-preview/references/setup.md#install)
 (usually one command: `bash ~/.agents/skills/compose-preview/scripts/compose-preview --version`).
 
@@ -62,8 +62,8 @@ Pick the workflow that matches the task:
    ```bash
    BASE=$(gh pr view <N> --json baseRefName -q .baseRefName)
    git worktree add ../_pr_base "origin/$BASE"
-   (cd ../_pr_base && compose-preview show --json) > base.json
-   compose-preview show --json > head.json
+   (cd ../_pr_base && compose-render show --json) > base.json
+   compose-render show --json > head.json
    ```
 
    Keep `../_pr_base` until step 5 is done: `base.json`'s `pngPath`s point
