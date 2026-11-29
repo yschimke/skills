@@ -147,6 +147,13 @@ COMPANION_SKILLS=(
 # near-miss skills pulls agents into reading the wrong one first. Pick more
 # with `--skills a,b` (or SKILLS=a,b) or `--all-skills` (ALL_SKILLS=1). Skills
 # this script installed before (they carry `.skill-version`) keep updating.
+# Split out of compose-preview: an install that has compose-preview gets these
+# too when it updates, wherever its skills came from (missing_split_skills).
+SPLIT_FROM_COMPOSE_PREVIEW=(
+  compose-catalog
+  compose-design-review
+  android-simulator
+)
 # compose-catalog, compose-design-review and android-simulator were split out of
 # compose-preview, so they stay in the default set: a default install keeps
 # everything compose-preview covered before the split.
@@ -303,21 +310,43 @@ installed_repo_skills() {
 # CLI is done by now.
 update_skills_via_npx() {
   [[ "$SKILLS_VIA_NPX" == 1 ]] || return 0
-  local names=() name
+  local names=() added=() name
   # No mapfile: macOS runs `curl | bash` under bash 3.2.
   while IFS= read -r name; do names+=("$name"); done < <(installed_repo_skills)
   (( ${#names[@]} )) || return 0
+  # Updating compose-preview alone would drop the references that moved to its
+  # split-out skills, so add those it lacks.
+  while IFS= read -r name; do added+=("$name"); done < <(missing_split_skills "${names[@]}")
   if command -v npx >/dev/null 2>&1; then
     log "updating skills with npx skills: ${names[*]}"
-    npx -y skills update -g -y "${names[@]}" </dev/null >&2 && return 0
-    log "npx skills update failed; refreshing the skill files directly instead"
+    if npx -y skills update -g -y "${names[@]}" </dev/null >&2; then
+      (( ${#added[@]} )) || return 0
+      local flags=()
+      for name in "${added[@]}"; do flags+=(--skill "$name"); done
+      log "adding the skills split out of compose-preview: ${added[*]}"
+      npx -y skills add "$SKILLS_REPO" -g -y "${flags[@]}" </dev/null >&2 && return 0
+      log "npx skills add failed; installing those skill files directly instead"
+      names=()
+    else
+      log "npx skills update failed; refreshing the skill files directly instead"
+    fi
   else
     log "npx not found; refreshing the skill files directly instead"
   fi
   # Same content npx would fetch (this repo's main), copied over the existing
   # folders. No `.skill-version`, so npx still owns them once Node is back.
-  install_skills_bundle --in-place "${names[@]}" \
-    || log "could not refresh skills; later run: npx skills update -g ${names[*]}"
+  install_skills_bundle --in-place "${names[@]+"${names[@]}"}" "${added[@]+"${added[@]}"}" \
+    || log "could not refresh skills; later run: npx skills update -g ${names[*]+"${names[*]}"}"
+}
+
+# missing_split_skills INSTALLED... — the SPLIT_FROM_COMPOSE_PREVIEW skills an
+# install with compose-preview lacks, one per line; nothing without it.
+missing_split_skills() {
+  skill_in_list compose-preview "$*" || return 0
+  local name
+  for name in "${SPLIT_FROM_COMPOSE_PREVIEW[@]}"; do
+    skill_in_list "$name" "$*" || printf '%s\n' "$name"
+  done
 }
 
 # ---- Per-host symlinks + legacy gemini-mirror cleanup ---------------------
