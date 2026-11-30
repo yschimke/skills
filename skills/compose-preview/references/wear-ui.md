@@ -33,7 +33,7 @@ phone (paired, or with the agent as the phone), see
    Multi-preview annotations can expand one function into many renders, so do
    not load every PNG into model context.
 5. Run the accessibility data product (`get_preview_data kind=a11y/atf`) or
-   `compose-render a11y`. Render failures and new accessibility errors are
+   `compose-render check a11y`. Render failures and new accessibility errors are
    blockers. Pixel or hash changes are information, not failures: a migration
    is expected to change the UI.
 

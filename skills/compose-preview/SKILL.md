@@ -88,8 +88,8 @@ optional. **If the result says it is stale**, make exactly one more call with
 person asks about accessibility or layout. `observe=png` returns inline pixels
 for clients that can't read files.
 
-**No MCP tool?** Use the CLI: `compose-render show --json --filter <Name>`,
-then read the entry's `pngPath`. Stale: `--force=<reason>`, once. See
+**No MCP tool?** Use the CLI: `compose-render render --json --filter <Name>`
+(`show` instead of `render` before 2.106.0), then read the entry's `pngPath`. Stale: `--force=<reason>`, once. See
 [cli.md](./references/cli.md). On either path, only output from the render
 tools is a render: never a hand-built HTML, CSS or SVG mock. Report a failed
 render with its error.

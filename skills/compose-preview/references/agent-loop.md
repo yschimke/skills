@@ -16,7 +16,7 @@ time is the expensive part.
 
 The loop ships in **compose-ai-tools v0.14.0**. Check your bundle with
 `compose-render --version` (and `compose-render doctor` to compare
-against the latest release); `compose-render update` re-runs the
+against the latest release); `compose-render self-update` (`update` before 2.106.0) re-runs the
 installer if you're behind.
 
 All of the tools below are exposed both through the MCP server (see

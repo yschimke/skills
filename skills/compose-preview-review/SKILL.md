@@ -62,10 +62,11 @@ Pick the workflow that matches the task:
    ```bash
    BASE=$(gh pr view <N> --json baseRefName -q .baseRefName)
    git worktree add ../_pr_base "origin/$BASE"
-   (cd ../_pr_base && compose-render show --json) > base.json
-   compose-render show --json > head.json
+   (cd ../_pr_base && compose-render render --json) > base.json
+   compose-render render --json > head.json
    ```
 
+   Before 2.106.0 the command is `show --json`; `render` there prints only a count.
    Keep `../_pr_base` until step 5 is done: `base.json`'s `pngPath`s point
    into it, and `git worktree remove ../_pr_base` deletes them.
 

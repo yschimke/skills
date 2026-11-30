@@ -45,7 +45,7 @@ fun SaveToolbarPreview() {
 Command:
 
 ```sh
-compose-render a11y --filter SaveToolbar --json --fail-on warnings
+compose-render check a11y --filter SaveToolbar --json --fail-on warnings
 ```
 
 Issue-identifying output:
@@ -442,7 +442,7 @@ fun ProfileHeaderPreview() {
 Command:
 
 ```sh
-compose-render show --filter ProfileHeader --json --changed-only
+compose-render render --filter ProfileHeader --json --changed-only
 ```
 
 Issue-identifying output:
