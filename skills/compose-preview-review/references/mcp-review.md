@@ -18,7 +18,7 @@ two-worktree shape, but driven over MCP.
   workspaces, watch the relevant module on each, compare across.
 
 For a one-shot "render base, render head, post a comment, done" review,
-`compose-render show --json` in two worktrees is still simpler.
+`compose-render render --json` in two worktrees is still simpler.
 
 ## Two-workspace flow
 

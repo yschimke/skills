@@ -110,9 +110,10 @@ already on `PATH` and no startup file already mentions it.
 
 ## Update
 
-- CLI (and `PATH`): `compose-render update`. `compose-render update
-  --no-modify-path` leaves startup files alone; older CLIs whose `update`
-  doesn't accept the flag take `MODIFY_PATH=0 compose-render update`.
+- CLI (and `PATH`): `compose-render self-update`; a release before 2.106.0
+  names it `update` (`compose-render update`, or `compose-preview update`).
+  `--no-modify-path` leaves startup files alone; older CLIs whose `update`
+  doesn't accept the flag take `MODIFY_PATH=0 compose-preview update`.
 - npx-installed skills: `npx skills update`.
 - Re-running the curl installer also upgrades.
 

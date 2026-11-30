@@ -10,7 +10,7 @@ delete `build/` to chase a stale render — use `--force=<reason>` once.
 - A Gradle plugin (`ee.schimke.composeai.preview`) that discovers `@Preview`
   annotations from compiled classes and registers rendering tasks.
 - A `compose-render` CLI (`compose-preview` before 2.105.0, still installed as an alias) that drives the Gradle build via the Tooling API
-  and surfaces rendered PNG paths (`--version`, `doctor`, `update`).
+  and surfaces rendered PNG paths (`--version`, `doctor`, `self-update`).
 - A VS Code extension (see [vscode.md](./vscode.md)).
 
 ## CLI
@@ -19,37 +19,37 @@ The CLI auto-detects the Gradle project root (walks up for `gradlew`) and, by
 default, every module that has the plugin applied.
 
 ```
-compose-preview <command> [options]
+compose-render <command> [options]
 
-Commands:
-  show     Discover + render previews; print id, path, sha256, changed flag
-  list     List discovered previews
-  render   Render previews; with --output copies a single match to disk
-  a11y     Render previews and print ATF accessibility findings
-  review   Review previews against the catalog's design guidelines (2.46.0+;
-           see design-guidelines.md). --backend auto, the default, picks
+Commands (from 2.106.0):
+  render   Discover + render previews; print id, path, sha256, changed flag
+           (--json, --changed-only). With --output, --format svg or
+           --bundle it writes files instead
+  list     previews (the default) | devices | resources
+  check    a11y: render and print ATF accessibility findings
+           guidelines: findings against the catalog's design guidelines
+           through OpenRouter (key from COMPOSE_PREVIEW_OPENROUTER_KEY or
+           `guidelines key set`; `guidelines models` lists the --model ids)
+  review   The guidelines check judged by you (2.46.0+; see
+           design-guidelines.md). --backend auto, the default, picks
            prompt inside an agent session: you judge each
            build/compose-previews/review/<id>/request.md by writing
            <id>/reply.json, and it exits 3 while replies are missing.
            Otherwise OpenRouter with a usable key; --backend openai
            --base-url <url> --model <id> for an OpenAI-compatible endpoint
-  guidelines  The same check through OpenRouter, with a key from
-           COMPOSE_PREVIEW_OPENROUTER_KEY or `guidelines key set`;
-           `guidelines models` lists the --model ids with prices
-  extensions run a11y-annotated-preview.render
-           One-shot a11y hierarchy + ATF + annotated overlay render
+  diff     Semantic diff between two renders
   doctor   Verify Java 17+ + project compatibility (run before Setup)
-  launch   Run an APK in Robolectric's simulator: a window, or with
-           --control stdio a JSON-lines channel an agent drives
-           (--headless, --form-factor, --device, --display, --pair,
-           --prepare). Since v2.75.0; --launcher, --network, --data-layer
-           agent, --fingerprint, --max-heap after it. See the
-           android-simulator skill
+  bundle   pack | inspect | extract | render | verify
   rc       Remote Compose JSON codec, offline (compile | dump | header).
            `rc dump <doc.rc>` makes a captured .rc readable and diffable;
            `rc compile <doc.json>` builds one from AndroidX's authoring
            JSON. The two dialects are NOT inverses — see
            references/remote-compose.md before assuming a round trip.
+  share    Share renders as a gist or capture branch
+  setup    provision | pin | init-script | bazel | buck
+  mcp      serve | call | install | doctor. `mcp call <tool>` runs one MCP
+           tool from the shell (see below)
+  self-update  Update this command
 
 Options:
   --module <name>      Target a single module (default: auto-detect)
@@ -57,8 +57,8 @@ Options:
   --filter <pattern>   Case-insensitive substring match on preview id.
                        Narrows what Gradle renders, not just what prints
   --id <exact>         Exact match on preview id. Also narrows the render
-  --json               Emit JSON (show, list)
-  --output <path>      Copy matched preview PNG to this path (render)
+  --json               Emit JSON (render, list)
+  --output <path>      Copy the single matched preview's PNG to this path
   --progress           Print per-task milestone/heartbeat lines to stderr
   --verbose, -v        Full Gradle build output (implies --progress)
   --timeout <seconds>  Gradle build timeout (default: 300)
@@ -68,11 +68,45 @@ Options:
                        points at issue #924 — please report.
 ```
 
+**Older names.** Releases before 2.106.0 have only the older names, and
+`compose-preview` (the alias) keeps them for now. Each still runs on 2.106.0:
+
+| Before 2.106.0 | From 2.106.0 |
+| --- | --- |
+| `show` | `render` (no `--output`) |
+| `render --output <path>` | unchanged |
+| `devices`, `show-resources` | `list devices`, `list resources` |
+| `a11y`, `guidelines` | `check a11y`, `check guidelines` |
+| `diff-semantics` | `diff` |
+| `share-preview` | `share` |
+| `update` | `self-update` |
+| `render-matrix`, `record` | `mcp call render_matrix`, `mcp call record_preview` |
+
+The Android simulator (`launch`, `android-simulator`) is its own command now:
+see the android-simulator skill.
+
+### MCP tools from the shell: `mcp call`
+
+Matrices, recordings, data products and history are MCP tools. A shell or CI
+job without an MCP session runs one with `mcp call` (2.106.0+): it starts the
+server, makes the one call and prints the tool's typed result as JSON.
+
+```sh
+compose-render mcp call --list                          # every tool
+compose-render mcp call render_matrix --schema          # its input and output schemas
+compose-render mcp call render_matrix --input args.json # or --input - for stdin
+```
+
+The input is checked against the tool's schema first, so a misspelled argument
+fails with its name. Exit codes: `0` ok, `1` tool or server error, `2` the tool
+reported a failure (its result is still printed). `--project <path>` picks the
+project; `--timeout <seconds>` defaults to 900.
+
 OSC 9;4 terminal progress (native taskbar/tab progress bar) is on by default
 in a TTY and auto-disables when stdout is piped. Textual progress lines are
 opt-in via `--progress`.
 
-Exit codes for the render commands (`show`, `list`, `render`): `0` success,
+Exit codes for the render commands (`render`, `list`): `0` success,
 `1` build failure, `2` render failure, `3` no previews.
 
 `review` and `guidelines` use their own: `0` every request answered (or no
@@ -90,7 +124,7 @@ invocation. State is persisted per-module under
 
 ### The `counts` block, and what "no PNG" means
 
-`show --json` wraps the rows in a versioned envelope whose `counts` block
+`render --json` wraps the rows in a versioned envelope whose `counts` block
 summarises the run, so an agent can decide what to read without walking every
 entry:
 
@@ -132,7 +166,7 @@ residual computed from `counts`.
 
 ## Iterating on a design
 
-`list` → edit → `show --json` → view the PNGs whose `changed: true`. Gradle
+`list` → edit → `render --json` → view the PNGs whose `changed: true`. Gradle
 caching means re-renders only redo what changed; the `changed` flag lets
 agents skip opening PNGs that did not move. Always view the PNG after a UI
 change on the surface where the person will judge it. If that surface is not
@@ -148,13 +182,13 @@ reach for when working on a single screen, rather than `--force` or deleting
 `renders/` by hand.
 
 ```sh
-compose-render show --json --filter HomeScreen
+compose-render render --json --filter HomeScreen
 ```
 
 What a narrowed run does to everything else:
 
 - **Previews outside the request keep whatever PNG the previous run left on
-  disk**; on a clean tree they simply have none. `show` scopes its counts to
+  disk**; on a clean tree they simply have none. `render` scopes its counts to
   the request for that reason, so don't read a smaller total as previews
   having disappeared.
 - **Change detection is unaffected.** A narrowed run carries the skipped
@@ -190,7 +224,7 @@ names that differ only in punctuation.
 
 The practical consequence: **you cannot reconstruct a filename from a preview
 id, and you shouldn't try.** Read `renderOutput` off the preview in
-`previews.json` (or the `show --json` output), which is authoritative. Structural
+`previews.json` (or the `render --json` output), which is authoritative. Structural
 suffixes are appended after the digest — `…-4f9c2a17_SCROLL_top.png`,
 `…-4f9c2a17_PARAM_4.png` — so a glob on the readable prefix also works when you
 just need "every capture of this preview".

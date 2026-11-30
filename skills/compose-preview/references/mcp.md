@@ -106,8 +106,10 @@ You want any of:
   PR review; see [`compose-preview-review/references/mcp-review.md`](../../compose-preview-review/references/mcp-review.md)).
 
 If you just want a one-shot render or a CI diff comment, the CLI
-(`compose-render show --json`) is simpler and has the same render engine
-behind it. Reach for MCP when the loop is long-lived.
+(`compose-render render --json`) is simpler and has the same render engine
+behind it. Reach for MCP when the loop is long-lived. A shell or CI job can
+still reach any one tool without a session: `compose-render mcp call <tool>
+--input <args.json>` (2.106.0+; [cli.md](./cli.md#mcp-tools-from-the-shell-mcp-call)).
 
 ## Setup
 
@@ -137,7 +139,7 @@ such as `~/.local/bin/compose-preview`, never a versioned
 
 If a host fails to start the server with `ENOENT` on a
 `.../compose-preview-<version>/bin/compose-preview` path, or every session is
-pinned to one project, run `compose-render update` (it runs
+pinned to one project, run `compose-render self-update` (`update` before 2.106.0; it runs
 `compose-render mcp repair`), or `compose-render mcp repair` directly.
 
 Beyond host registration, `mcp install` does three things behind the scenes:

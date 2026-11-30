@@ -12,8 +12,8 @@ a defect to fix (or at least flag), never as a diff to rubber-stamp.
   same commit should produce identical `sha256` per preview id:
 
   ```bash
-  compose-render show --json > run1.json
-  compose-render show --json > run2.json
+  compose-render render --json > run1.json
+  compose-render render --json > run2.json
   # or two ./gradlew <module>:composePreviewRenderAll runs
   ```
 
