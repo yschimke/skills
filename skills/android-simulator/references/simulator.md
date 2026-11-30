@@ -82,13 +82,16 @@ What it cannot do (condensed from upstream's Constraints):
 
 ```sh
 android-simulator app-debug.apk                               # a window, mouse and keyboard
-android-simulator app-debug.apk --control stdio               # a window an agent drives
-android-simulator app-debug.apk --control stdio --headless    # the agent, no window
+android-simulator start app-debug.apk                         # background session daemon (for shell tools)
+android-simulator cmd tap --text "Settings"                   # one-shot command against the session
+android-simulator app-debug.apk --control stdio               # raw JSON-lines control channel
+android-simulator app-debug.apk --control stdio --headless    # raw control channel, no window
 android-simulator app-debug.apk --prepare                     # convert and cache only
 android-simulator app-debug.apk --launcher                    # over a home screen, with widgets
 android-simulator app-debug.apk --network offline             # start with no network
-android-simulator app-debug.apk --firebase-emulator auto      # wire to running Firebase emulators
+android-simulator app-debug.apk --firebase-emulator auth      # auto-start Firebase Auth emulator
 android-simulator phone.apk --pair wear.apk --control stdio   # a phone and its watch, paired
+android-simulator --project ~/src/myapp --module :androidApp --pair-module :wearApp # build & pair both
 android-simulator wear.apk --data-layer agent --control stdio # the agent plays the phone
 android-simulator --project ~/src/myapp --live --control stdio # build, then reload on save
 android-simulator --adb                                       # a device adb and Studio see
@@ -108,31 +111,35 @@ Other flags: `--form-factor phone|wear|glimmer|xr`, `--device <preset>`, `--disp
 (repeatable), `--qualifiers <q>`, `--font-scale <f>`, `--sdk <n>` (default 35), `--jar <path>`,
 `--no-providers`, `--java <jdk>`, `--verbose`; and, newer: `--network <mode>[,airplane]`,
 `--launcher`, `--widget <provider>`, `--tile <service>`, `--pair <wear.apk>`,
-`--pair-qualifiers <q>`, `--data-layer agent`, `--fingerprint <f>` (replaces `Build.FINGERPRINT`'s
-`robolectric`, which some apps check to skip real work), `--max-heap <size>` (each simulator
-JVM's `-Xmx`, e.g. `1g`), `--play-services <state>`, `--standby`, `--adb`, and `--project <dir>`
-with `--module`, `--variant`, `--live`, `--gradle-arg` ([simulator-iterate.md](./simulator-iterate.md)).
+`--pair-module <module>`, `--pair-qualifiers <q>`, `--data-layer agent`, `--fingerprint <f>`
+(replaces `Build.FINGERPRINT`'s `robolectric`, which some apps check to skip real work),
+`--max-heap <size>` (each simulator JVM's `-Xmx`, e.g. `1g`), `--play-services <state>`,
+`--firebase-emulator <spec>`, `--firebase-project <id>`, `--standby`, `--adb`, and `--project <dir>`
+with `--module`, `--pair-module`, `--variant`, `--live`, `--gradle-arg`
+([simulator-iterate.md](./simulator-iterate.md)).
 
 ## Driving it over MCP
 
-The local MCP server (`compose-preview mcp serve`; see [mcp.md](../../compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
+The local MCP server (`android-simulator mcp serve`, or `compose-preview mcp serve`; see [mcp.md](../../compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
 `launch --control stdio` in nine tools:
 
 | Tool | Does |
 | --- | --- |
-| `simulator_launch` `{apk?, headless?, showAgent?, qualifiers?, fontScale?, sdk?, java?, network?, dataLayer?, fingerprint?, playServices?, pair?, pairQualifiers?, standby?, project?, module?, variant?, live?, gradleArgs?, adb?, formFactor?}` | starts one and waits for `ready`: a simulator id, the package, display size, first activity; with `adb`, the `device` (serial, ports) too. `apk` is required unless `project` or `adb` is given |
+| `simulator_launch` `{apk?, headless?, showAgent?, qualifiers?, fontScale?, sdk?, java?, network?, dataLayer?, fingerprint?, playServices?, pair?, pairModule?, pairQualifiers?, firebaseEmulator?, firebaseProject?, standby?, project?, module?, variant?, live?, gradleArgs?, adb?, formFactor?}` | starts one and waits for `ready`: a simulator id, the package, display size, first activity; with `adb`, the `device` (serial, ports) too. `apk` is required unless `project` or `adb` is given |
 | `simulator_command` `{simulator?, device?, cmd, …}` | one control command, arguments beside `cmd`; returns `result` plus the `events` since the last call |
 | `simulator_screenshot` `{simulator?, device?, path?}` | the display as an image; with `path`, written to disk instead of inlined |
 | `simulator_logs` `{simulator?, device?, contains?, lines?}` | the latest lines it logged (the app's logcat, Robolectric, stack traces), plus the events since the last call |
 | `simulator_restart` `{simulator?, device?, keepData?}`, `simulator_update` `{apk, device?, keepData?}` | the app in a fresh JVM, its data kept ([simulator-iterate.md](./simulator-iterate.md#restart-and-update)) |
-| `simulator_reload` `{simulator?, files?, full?, keepData?}` | with `project`: compile the edit (through the preview build when `files` names it) and hot-swap or restart on the changed classes ([simulator-iterate.md](./simulator-iterate.md#iterate-on-an-app-live-reload)) |
+| `simulator_reload` `{simulator?, device?, files?, full?, keepData?}` | with `project`: compile the edit (through the preview build when `files` names it) and hot-swap or restart on the changed classes; `device: "watch"` reloads `pairModule` ([simulator-iterate.md](./simulator-iterate.md#iterate-on-an-app-live-reload)) |
 | `simulator_adb` `{simulator?, args \| command, output?, timeoutMs?}` | with `adb`: runs the SDK's `adb -s <serial>` against it; `exitCode`, `stdout` (or bytes written to `output`), `stderr`, events ([simulator-iterate.md](./simulator-iterate.md#over-mcp-simulator_adb)) |
 | `simulator_stop` `{simulator?}` | ends it; every simulator also ends with the server |
 
 `network` takes the same value as `--network` (`"offline"`, `"cellular,airplane"`),
-`"dataLayer":"agent"` makes you the app's Data Layer peer, and `pair` (a Wear APK) runs a paired
-phone and watch under one id: `device: "watch"` addresses the watch, and `simulator_logs` with
-`device` keeps one side's lines. `simulator` is optional while only one runs. A worked flow:
+`"dataLayer":"agent"` makes you the app's Data Layer peer, and `pair` (a Wear APK) or `pairModule`
+(with `project`) runs a paired phone and watch under one id: `device: "watch"` addresses the watch,
+and `simulator_logs` with `device` keeps one side's lines. `firebaseEmulator` (`"auth"`,
+`"auth,firestore"`, `"auto"`, `"auth=9099,..."`, or a `firebase.json` path) and `firebaseProject`
+wire Firebase SDKs to the Local Emulator Suite. `simulator` is optional while only one runs. A worked flow:
 
 ```
 simulator_launch     {"apk":"/abs/path/app-debug.apk"}
@@ -157,9 +164,28 @@ through `shell` where an adb line exists (`wm size`, `wm density`, `cmd uimode n
 
 ## Driving it over stdio
 
-Each stdin line is one JSON command, each stdout line one JSON object; the app's own output goes
-to stderr. **Closing stdin ends the simulator**, so keep it open (a pipe or FIFO you hold, a
-coprocess) and wait for the `ready` event before sending anything.
+When driving the simulator from shell tools without MCP (v0.9.0+), use the built-in background
+session daemon instead of writing a custom stdio wrapper. It keeps `--control stdio` open over a
+Unix domain socket, demultiplexes unsolicited async events, and returns `id`-matched replies:
+
+```sh
+android-simulator start app-debug.apk                 # defaults to --headless; pass --window to show it
+android-simulator cmd tap --text "Open Now Playing"
+android-simulator cmd --device watch hierarchy --flat
+android-simulator cmd '{"cmd":"screenshot","path":"/tmp/now-playing.png"}'
+android-simulator events --event datalayer            # query buffered async events
+android-simulator logs --device watch --tail 100
+android-simulator sessions
+android-simulator stop                                # or --all / --session <name>
+```
+
+(In non-interactive shells where `~/.local/bin` is not on `PATH`, invoke
+`~/.local/bin/android-simulator` directly or prepend `PATH="$HOME/.local/bin:$PATH"`.)
+
+For direct JSON-lines integration, `--control stdio` accepts one JSON command per stdin line and
+prints one JSON object per stdout line; the app's own output goes to stderr. **Closing stdin ends
+the simulator**, so keep it open (a pipe or FIFO you hold, a coprocess) and wait for the `ready`
+event before sending anything.
 
 ```
 ← {"event":"ready","info":{...}}
@@ -313,12 +339,17 @@ The simulator supports both **real Firebase Local Emulator Suite backends** and 
 for Firebase services without an official emulator. Upstream:
 [Firebase](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR.md#firebase).
 
-- **Local Emulator Suite (`--firebase-emulator`).** Pass `--firebase-emulator auto` (discovers
-  running emulators via Emulator Hub `127.0.0.1:4400`), `hub=host:port`, explicit ports
+- **Local Emulator Suite (`--firebase-emulator`).** Pass bare service names such as
+  `--firebase-emulator auth` or `--firebase-emulator auth,firestore` (reuses an already-running
+  Emulator Hub if it serves those services; otherwise writes a temporary `firebase.json` cleaned
+  up on exit and starts `firebase emulators:start --only ...`, falling back to
+  `npx --yes firebase-tools` when `firebase` is not on `PATH`), `--firebase-emulator auto`
+  (discovers running emulators via Emulator Hub `127.0.0.1:4400`), `hub=host:port`, explicit ports
   (`auth=9099,firestore=8080,database=9000,storage=9199,functions=5001`), or a `firebase.json`
   path (reuses a running Hub on its configured port, or starts `firebase emulators:start` and
   tears it down on exit). `--firebase-project <id>` overrides the project ID (defaults to
-  `.firebaserc`, the app's `FirebaseOptions`, or `demo-simulator`). Bundled `FirebaseAuth`,
+  `.firebaserc`, the APK's `string/project_id` resource from `google-services.json`, the app's
+  `FirebaseOptions`, or `demo-simulator`). Bundled `FirebaseAuth`,
   `FirebaseFirestore`, `FirebaseDatabase`, `FirebaseStorage`, and `FirebaseFunctions` (including
   regional `FirebaseFunctions.getInstance("europe-west1")` clients) are wired via `useEmulator()`
   before `Application.onCreate()`. Connections to `10.0.2.2` are also rewritten to `127.0.0.1`
@@ -333,9 +364,11 @@ for Firebase services without an official emulator. Upstream:
     `remoteConfigClear`, `analyticsEvents`, `analyticsClear`, `crashlytics`, `crashlyticsClear`.
 - **Sign in with Google into Firebase Auth** works end to end against the Auth emulator: the
   simulator answers [Sign in with Google](#sign-in-credentials-and-backup) and the emulator accepts
-  its token, which nobody signs. Real Firebase rejects it, so the app stays signed out. Start
-  `firebase emulators:start --only auth --project <id>`, launch with `--firebase-emulator auth=9099
-  --firebase-project <id>`, sign in, then `authListUsers` shows the user with a `google.com` provider.
+  its token, which nobody signs. Real Firebase rejects it, so the app stays signed out. Launch
+  with one flag — `--firebase-emulator auth` (MCP: `firebaseEmulator: "auth"`) — to auto-start the
+  Auth emulator and infer the project ID from the APK's `google-services` resources, sign in, then
+  `authListUsers` shows the user with a `google.com` provider. (Against an emulator you started
+  yourself, pass `--firebase-emulator auth=9099 --firebase-project <id>`.)
 
 ```
 → {"cmd":"firebase","action":"authCreateUser","email":"test@example.com","password":"password123"}

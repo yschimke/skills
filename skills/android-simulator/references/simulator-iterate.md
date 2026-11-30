@@ -110,7 +110,9 @@ Limits:
   layout edit takes about twice as long as a code edit (about 11 s against 6 s).
 - **Core library desugaring.** An app that uses it must not change a class's `java.time` signatures
   against classes that did not change; `full` if in doubt.
-- **`--pair`**: `reload` and `--live` are the phone's; `--project` builds the phone app.
+- **`--pair` / `--pair-module`**: with `--pair <wear.apk>`, `reload` and `--live` are the phone's;
+  with `--project <dir> --module :androidApp --pair-module :wearApp`, both APKs are built in one
+  Gradle run and `reload` with `"device":"watch"` reloads the watch app too.
 - `--project` cannot be combined with `--adb`.
 
 ## Restart and update
