@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.0](https://github.com/yschimke/skills/compare/v0.1.13...v0.2.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* four skills, no marketplace, one install path ([#167](https://github.com/yschimke/skills/issues/167))
+
+### Features
+
+* four skills, no marketplace, one install path ([#167](https://github.com/yschimke/skills/issues/167)) ([c6e32f6](https://github.com/yschimke/skills/commit/c6e32f6834d29bd55a7631478ff54bf6244b8415))
+* **install:** link compose-render beside compose-preview when the CLI release ships it ([#178](https://github.com/yschimke/skills/issues/178)) ([9b52542](https://github.com/yschimke/skills/commit/9b5254286b55f66217a08c994edf02565d2cef5d))
+* split compose-preview into compose-catalog, compose-design-review and android-simulator ([#177](https://github.com/yschimke/skills/issues/177)) ([2d2a3a7](https://github.com/yschimke/skills/commit/2d2a3a72ae3fc1b5b3dae49fe7ddb4367002f9ce))
+
+
+### Bug Fixes
+
+* **android-simulator:** quote YAML frontmatter description and validate SKILL.md YAML in CI ([#180](https://github.com/yschimke/skills/issues/180)) ([023725d](https://github.com/yschimke/skills/commit/023725d17f8c1524c95e5d9f14ee7345dcfc45b4))
+* **compose-preview:** never claim a visual check without reading the PNG ([#170](https://github.com/yschimke/skills/issues/170)) ([b686c03](https://github.com/yschimke/skills/commit/b686c0308e3aeee405e6f8a3c21f769c6bb9b0af))
+
 ## [0.1.13](https://github.com/yschimke/skills/compare/v0.1.12...v0.1.13) (2026-10-31)
 
 
