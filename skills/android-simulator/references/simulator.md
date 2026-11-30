@@ -84,8 +84,8 @@ What it cannot do (condensed from upstream's Constraints):
 android-simulator app-debug.apk                               # a window, mouse and keyboard
 android-simulator start app-debug.apk                         # background session daemon (for shell tools)
 android-simulator cmd tap --text "Settings"                   # one-shot command against the session
-android-simulator app-debug.apk --control stdio               # raw JSON-lines control channel
-android-simulator app-debug.apk --control stdio --headless    # raw control channel, no window
+android-simulator app-debug.apk --control stdio               # raw JSON-lines control channel (headless)
+android-simulator app-debug.apk --control stdio --window      # raw control channel with a window
 android-simulator app-debug.apk --prepare                     # convert and cache only
 android-simulator app-debug.apk --launcher                    # over a home screen, with widgets
 android-simulator app-debug.apk --network offline             # start with no network
@@ -102,13 +102,13 @@ large app), cached by the APK's content; a warm launch reaches its first frame i
 A rebuild of the same APK path reconverts only the classes that changed. `--prepare` does the
 conversion ahead of time and prints the cached classes jar.
 
-With `--control stdio` the window stays up so a person can watch: each tap is drawn as a ring,
-each swipe as a trail, and the command along the bottom. That overlay is never in the agent's
-screenshots. `--hide-agent` turns it off; `--headless` drops the window (the default when there is
-no display, as in CI or a cloud sandbox).
+`--control stdio` is headless by default; pass `--window` so a person can watch: each tap is drawn
+as a ring, each swipe as a trail, and the command along the bottom. That overlay is never in the
+agent's screenshots. `--hide-agent` turns it off; `--headless` forces no window even without
+`--control stdio`.
 
 Other flags: `--form-factor phone|wear|glimmer|xr`, `--device <preset>`, `--display <spec>`
-(repeatable), `--qualifiers <q>`, `--font-scale <f>`, `--sdk <n>` (default 35), `--jar <path>`,
+(repeatable), `--qualifiers <q>`, `--font-scale <f>`, `--sdk <n>` (default 36), `--jar <path>`,
 `--no-providers`, `--java <jdk>`, `--verbose`; and, newer: `--network <mode>[,airplane]`,
 `--launcher`, `--widget <provider>`, `--tile <service>`, `--pair <wear.apk>`,
 `--pair-module <module>`, `--pair-qualifiers <q>`, `--data-layer agent`, `--fingerprint <f>`
@@ -221,7 +221,7 @@ matches. **Intents**: `{action, data, type, package, component, categories, flag
 | Family | Commands |
 | --- | --- |
 | Look | `screenshot` {`path`?, `display`?, `square`?}, `hierarchy` {`flat`?, `path`?}, `find` {selector}, `info`, `ping` |
-| Input | `tap` {x,y \| selector}, `longPress`, `swipe` {x1,y1,x2,y2, `durationMs`?, `holdMs`?}, `key` {`BACK` / `ENTER` / `POWER` / code / array}, `back` (reply `via`: below), `text`, `rotary` (Wear crown), `wait` {`ms`} |
+| Input | `tap` {x,y \| selector}, `longPress`, `swipe` {x1,y1,x2,y2, `durationMs`?, `holdMs`?}, `key` {`BACK` / `ENTER` / `POWER` / code / array}, `back` (reply `via`: below), `text` {`text`}, `rotary` (Wear crown), `wait` {`ms`} |
 | Activities | `launch`, `finish`, `activities` (the back stack), `startActivity` {intent, `forceStop`?}, `forceStop`, `clearData` |
 | Services, broadcasts | `startService` / `stopService`, `bindService` / `unbindService`, `services`, `broadcast` {intent} |
 | Providers, data | `query` {uri, …}, `content` {op, uri, values?}, `settings` {op, namespace, key}, `files` {op, path}, `logcat` {op}, `getprop`, `package` / `packages`, `components` |
@@ -229,7 +229,7 @@ matches. **Intents**: `{action, data, type, package, component, categories, flag
 | Permissions | `permissions` {`policy`?: `grant`/`deny`/`ask`, `grant`?, `deny`?, `answer`?, `requestId`?, `reset`?} ([below](#runtime-permissions)) |
 | Companion devices | `companion` {`policy`?: `accept`/`reject`/`ask`, `answer`?, `requestId`?, `address`?, `disassociate`?} ([simulator-wear.md](./simulator-wear.md#companion-devices)) |
 | Play services | `playServices` {`state`?: `installed`/`none`/`outdated`/`disabled`/`invalid`} ([below](#google-play-services)); per API: `auth`, `blockstore`, `restoreCredential`, `gmsLocation`, `maps`, `billing`, `playCore`, `cast`, `nearby`, `pay`, `ads`, `scanner`, `referrer`, `healthConnect` |
-| Sign-in, backup | `credentials` {`policy`?, `answer`?, `save`?}, `auth` {`action`?, account fields, `authorized`?}, `biometric` {`policy`?, `answer`?, `secure`?}, `backup` {`to`, `transport`?}, `restore` {`from`?, `transport`?} ([below](#sign-in-credentials-and-backup)) |
+| Sign-in, backup | `credentials` {`policy`?: `auto`/`ask`/`cancel`, `answer`?, `save`?}, `auth` {`action`?, account fields, `authorized`?}, `biometric` {`policy`?: `ask`/`succeed`/`cancel`, `answer`?, `secure`?}, `backup` {`to`, `transport`?}, `restore` {`from`?, `transport`?} ([below](#sign-in-credentials-and-backup)) |
 | Restart, reload | `restart` {`keepData`?}, `update` {`apk`, `keepData`?}, `reload` {`full`?, `keepData`?, `hotswap`?, `compile`?}, `snapshotData` {`to`} ([simulator-iterate.md](./simulator-iterate.md)) |
 | adb | `shell` {`command`: an adb shell line} |
 | Display, device | `qualifiers` {`+night`, `+fr-rFR`}, `resize`, `device`, `rotate`, `posture`, `fontScale`, `display`, `battery`, `location`, `timezone` |
