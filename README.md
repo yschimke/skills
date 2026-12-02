@@ -43,6 +43,20 @@ Then ask your agent to render one of your previews. Installer flags, updating
 and [other hosts](https://github.com/yschimke/compose-agent-plugins/blob/main/docs/host-setup.md)
 are in [setup.md](skills/compose-preview/references/setup.md).
 
+### Standalone CLIs
+
+Plugins and `npx skills add` install **skills only** — they do not silently install binaries (each
+plugin's onboarding skill checks for its binary and asks before running the installer). Install only
+the CLIs you need:
+
+| Tool | What it does | Install | Updates | Notes |
+| --- | --- | --- | --- | --- |
+| `compose-render` / `compose-preview` | Render, inspect, and diff `@Preview` composables offline | `curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh \| bash -s -- --cli-only` | **Manual** (`compose-preview update` or re-run `install.sh`); **Fixed** via `install.sh <version>` | Java 17+. |
+| `compose-preview-mcp` | Local stdio MCP server behind `compose-render mcp serve` | Auto-fetched by `compose-render mcp serve` | **Auto** (refreshed daily from latest release); **Fixed** via `COMPOSE_PREVIEW_MCP_VERSION` | Java 17+. |
+| `android-simulator` | Run an Android, Wear, car, or XR APK without an emulator | `curl -fsSL https://raw.githubusercontent.com/yschimke/android-simulator/main/scripts/install.sh \| bash` | **Manual** (`android-simulator self-update` or OS package manager); **Fixed** via `install.sh <version>` | Java 21+ (or `.deb`/`.msi`/`.dmg`/pacman). |
+| `compose-preview-server` | Local preview server (`serve`, `browse`, `ui`, `design`, `a2ui`) | `curl -fsSL https://raw.githubusercontent.com/yschimke/compose-preview-server/main/scripts/install.sh \| bash` | **Manual** (re-run `install.sh`); **Fixed** via `install.sh <version>` | Java 17+ (Java 21 for UI Builder PNG/SVG export). |
+| `compose-ui-builder` | Standalone UI Builder desktop/CLI app | `curl -fsSL https://raw.githubusercontent.com/yschimke/compose-ui-builder/main/scripts/install.sh \| bash` | **Manual** (re-run `install.sh` or desktop installer); **Fixed** via `install.sh <version>` | Optional — the hosted UI Builder and catalogs at `https://preview.coo.ee/mcp` are **Auto** (hosted) and need no local install. |
+
 ## Skills
 
 | Skill | What it does | Installed |
