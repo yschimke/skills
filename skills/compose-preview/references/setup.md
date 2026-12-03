@@ -49,19 +49,20 @@ Take the first route that applies:
    curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
    ```
 
-On Claude Code, Codex and Antigravity, install the `compose-preview` **plugin**
-from [compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#install)
-instead of any of the three (plugins come only from there). It carries the two
-default skills plus the MCP servers and host wiring, and its stub downloads the
-CLI on first use. Claude Code:
+On a host with a plugin system, install the plugin from
+[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#quick-start)
+instead of any of the three (plugins come only from there): `compose-render` in Claude Code and
+Codex (add `android-simulator` or `compose-ui-builder` for those tools), the combined
+`compose-preview` in Antigravity, Cursor and OpenCode. A plugin carries the skills plus the MCP
+servers and host wiring, and its stub downloads the CLI on first use. Claude Code:
 
 ```text
 /plugin marketplace add yschimke/compose-agent-plugins
-/plugin install compose-preview@compose-agent-plugins
+/plugin install compose-render@compose-agent-plugins
 ```
 
 Codex: `codex plugin marketplace add yschimke/compose-agent-plugins`, then
-enable `compose-preview` from `/plugins`. Antigravity:
+enable `compose-render` from `/plugins`. Antigravity:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yschimke/compose-agent-plugins/main/scripts/antigravity-install.py | python3 -

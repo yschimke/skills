@@ -10,8 +10,11 @@ Claude Code:
 
 ```text
 /plugin marketplace add yschimke/compose-agent-plugins
-/plugin install compose-preview@compose-agent-plugins
+/plugin install compose-render@compose-agent-plugins
 ```
+
+(or `android-simulator@compose-agent-plugins`, `compose-ui-builder@compose-agent-plugins`; install
+the ones you want, they combine).
 
 Codex:
 
@@ -19,9 +22,9 @@ Codex:
 codex plugin marketplace add yschimke/compose-agent-plugins
 ```
 
-then enable `compose-preview` from `/plugins`.
+then enable `compose-render`, `android-simulator` or `compose-ui-builder` from `/plugins`.
 
-Antigravity:
+Antigravity (the combined `compose-preview` plugin):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yschimke/compose-agent-plugins/main/scripts/antigravity-install.py | python3 -
@@ -33,7 +36,8 @@ Any other agent (Gemini CLI, OpenCode, Cursor, Copilot, …), or no plugin syste
 curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
 ```
 
-(installs the CLI and the five default skills). Or, with Node:
+(installs the `compose-preview` CLI and the five default skills; the `android-simulator` CLI is
+[its own install](https://github.com/yschimke/android-simulator#install)). Or, with Node:
 
 ```sh
 npx skills add yschimke/skills --global --yes --skill compose-preview --skill compose-ui-builder --skill compose-catalog --skill compose-design-review --skill android-simulator
