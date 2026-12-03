@@ -49,28 +49,13 @@ Take the first route that applies:
    curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
    ```
 
-On a host with a plugin system, install the plugin from
-[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#quick-start)
-instead of any of the three (plugins come only from there): `compose-render` in Claude Code and
-Codex, and Cursor through its installer's `--plugin` (add `android-simulator` or
-`compose-ui-builder` for those tools); the combined `compose-preview` only in Antigravity and
-OpenCode. A plugin carries the skills plus the MCP
-servers and host wiring, and its stub downloads the CLI on first use. Claude Code:
-
-```text
-/plugin marketplace add yschimke/compose-agent-plugins
-/plugin install compose-render@compose-agent-plugins
-```
-
-Codex: `codex plugin marketplace add yschimke/compose-agent-plugins`, then
-enable `compose-render` from `/plugins`. Antigravity:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/yschimke/compose-agent-plugins/main/scripts/antigravity-install.py | python3 -
-```
-
-Pick one route per host; two give you every skill twice. Other hosts: the
-[host setup notes](https://github.com/yschimke/compose-agent-plugins/blob/main/docs/host-setup.md).
+On a host with a plugin system, install the plugin for the tool instead of any of the three
+(`compose-render` for rendering previews); plugins come only from
+[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#quick-start), whose
+[host setup notes](https://github.com/yschimke/compose-agent-plugins/blob/main/docs/host-setup.md)
+say which plugin each host takes and how to install it. A plugin carries the skills plus the MCP
+servers and host wiring, and its stub downloads the CLI on first use. Pick one route per host; two
+give you every skill twice.
 
 ### Which skills
 
