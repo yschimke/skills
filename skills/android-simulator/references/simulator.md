@@ -17,7 +17,7 @@ this page is the agent's subset. Companion pages cover the larger areas:
   `--adb`, the simulator as a device adb and Android Studio see.
 
 **Availability.** The standalone `android-simulator` command takes the same arguments as the
-older `compose-preview launch` (CLI v2.75.0 onwards, still there as an alias) with the commands below, adb equivalents, form
+older `compose-preview android-simulator` (CLI v2.75.0 onwards, still there as a deprecated alias) with the commands below, adb equivalents, form
 factors, folds, multiple displays and `--pair`. The home screen (`--launcher`), the Wear system
 UI, `--network` and the radios, `--data-layer agent`, Wear ambient mode, `--fingerprint`,
 `--max-heap`, `--play-services`, `--firebase-emulator` / `--firebase-project`, the `ask`
@@ -120,7 +120,7 @@ with `--module`, `--pair-module`, `--variant`, `--live`, `--gradle-arg`
 
 ## Driving it over MCP
 
-The local MCP server (`android-simulator mcp serve`, or `compose-preview mcp serve`; see [mcp.md](../../compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
+The local MCP server (`android-simulator mcp serve`, or `compose-render mcp serve`; see [mcp.md](../../compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
 `launch --control stdio` in nine tools:
 
 | Tool | Does |

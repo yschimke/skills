@@ -14,7 +14,7 @@ Most confusion is local instructions aimed at the hosted server, or the reverse.
 | | **Local daemon MCP** (this file) | **Hosted catalog MCP** ([catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md)) |
 | --- | --- | --- |
 | What it renders | *your* project's `@Preview`s, on your machine | published library catalogs (Material 3, Wear M3, …) and UI Builder designs |
-| Launched as | `compose-preview mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-render serve` host's `/mcp`) |
+| Launched as | `compose-render mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-render serve` host's `/mcp`) |
 | Tools | `render_preview`, `render_matrix`, `find_previews_for_file`, … | `catalog_*` and `ui_builder_*` |
 | Needs a checkout | yes | no |
 | Credential | none: it is your machine | a scoped grant, always ([server-access.md](../../compose-catalog/references/server-access.md)) |
@@ -220,7 +220,7 @@ for the full table) cover the rest:
 The local server can also run a whole APK in Robolectric's simulator, over
 `android-simulator <apk> --control stdio`. These tools come from
 [compose-preview-mcp](https://github.com/yschimke/compose-preview-mcp/blob/main/docs/LOCAL_MCP.md),
-which `compose-preview mcp serve` resolves; they ship in its next release after
+which `compose-render mcp serve` resolves; they ship in its next release after
 v4.12.0 and need a CLI with `launch` (v2.75.0 or later; `network`, `dataLayer`,
 `playServices`, the screen commands, restart, reload and `adb` need the release after it;
 `simulator_adb` also needs the CLI's `--adb` device event). Use only what `tools/list`

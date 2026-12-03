@@ -36,7 +36,7 @@ Any other agent (Gemini CLI, OpenCode, Cursor, Copilot, …), or no plugin syste
 curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
 ```
 
-(installs the `compose-preview` CLI and the five default skills; the `android-simulator` CLI is
+(installs the `compose-render` CLI and the five default skills; the `android-simulator` CLI is
 [its own install](https://github.com/yschimke/android-simulator#install)). Or, with Node:
 
 ```sh
@@ -55,7 +55,7 @@ the CLIs you need:
 
 | Tool | What it does | Install | Updates | Notes |
 | --- | --- | --- | --- | --- |
-| `compose-render` / `compose-preview` | Render, inspect, and diff `@Preview` composables offline | `curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh \| bash -s -- --cli-only` | **Manual** (`compose-preview update` or re-run `install.sh`); **Fixed** via `install.sh <version>` | Java 17+. |
+| `compose-render` (`compose-preview` is its deprecated alias) | Render, inspect, and diff `@Preview` composables offline | `curl -fsSL https://raw.githubusercontent.com/yschimke/compose-ai-tools/main/scripts/install.sh \| bash -s -- --cli-only` | **Manual** (`compose-render update` or re-run `install.sh`); **Fixed** via `install.sh <version>` | Java 17+. |
 | `compose-preview-mcp` | Local stdio MCP server behind `compose-render mcp serve` | Auto-fetched by `compose-render mcp serve` | **Auto** (refreshed daily from latest release); **Fixed** via `COMPOSE_PREVIEW_MCP_VERSION` | Java 17+. |
 | `android-simulator` | Run an Android, Wear, car, or XR APK without an emulator | `curl -fsSL https://raw.githubusercontent.com/yschimke/android-simulator/main/scripts/install.sh \| bash` | **Manual** (`android-simulator self-update` or OS package manager); **Fixed** via `install.sh <version>` | Java 21+ (or `.deb`/`.msi`/`.dmg`/pacman). |
 | `compose-preview-server` | Local preview server (`serve`, `browse`, `ui`, `design`, `a2ui`) | `curl -fsSL https://raw.githubusercontent.com/yschimke/compose-preview-server/main/scripts/install.sh \| bash` | **Manual** (re-run `install.sh`); **Fixed** via `install.sh <version>` | Java 17+ (Java 21 for UI Builder PNG/SVG export). |

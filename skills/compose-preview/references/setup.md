@@ -52,8 +52,9 @@ Take the first route that applies:
 On a host with a plugin system, install the plugin from
 [compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#quick-start)
 instead of any of the three (plugins come only from there): `compose-render` in Claude Code and
-Codex (add `android-simulator` or `compose-ui-builder` for those tools), the combined
-`compose-preview` in Antigravity, Cursor and OpenCode. A plugin carries the skills plus the MCP
+Codex, and Cursor through its installer's `--plugin` (add `android-simulator` or
+`compose-ui-builder` for those tools); the combined `compose-preview` only in Antigravity and
+OpenCode. A plugin carries the skills plus the MCP
 servers and host wiring, and its stub downloads the CLI on first use. Claude Code:
 
 ```text
@@ -112,9 +113,9 @@ already on `PATH` and no startup file already mentions it.
 ## Update
 
 - CLI (and `PATH`): `compose-render self-update`; a release before 2.106.0
-  names it `update` (`compose-render update`, or `compose-preview update`).
+  names it `update` (`compose-render update`, or the deprecated `compose-preview update`).
   `--no-modify-path` leaves startup files alone; older CLIs whose `update`
-  doesn't accept the flag take `MODIFY_PATH=0 compose-preview update`.
+  doesn't accept the flag take `MODIFY_PATH=0 compose-render update`.
 - npx-installed skills: `npx skills update`.
 - Re-running the curl installer also upgrades.
 
