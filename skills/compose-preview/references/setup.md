@@ -49,26 +49,13 @@ Take the first route that applies:
    curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
    ```
 
-On Claude Code, Codex and Antigravity, install the `compose-preview` **plugin**
-from [compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#install)
-instead of any of the three (plugins come only from there). It carries the two
-default skills plus the MCP servers and host wiring, and its stub downloads the
-CLI on first use. Claude Code:
-
-```text
-/plugin marketplace add yschimke/compose-agent-plugins
-/plugin install compose-preview@compose-agent-plugins
-```
-
-Codex: `codex plugin marketplace add yschimke/compose-agent-plugins`, then
-enable `compose-preview` from `/plugins`. Antigravity:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/yschimke/compose-agent-plugins/main/scripts/antigravity-install.py | python3 -
-```
-
-Pick one route per host; two give you every skill twice. Other hosts: the
-[host setup notes](https://github.com/yschimke/compose-agent-plugins/blob/main/docs/host-setup.md).
+On a host with a plugin system, install the plugin for the tool instead of any of the three
+(`compose-render` for rendering previews); plugins come only from
+[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#quick-start), whose
+[host setup notes](https://github.com/yschimke/compose-agent-plugins/blob/main/docs/host-setup.md)
+say which plugin each host takes and how to install it. A plugin carries the skills plus the MCP
+servers and host wiring, and its stub downloads the CLI on first use. Pick one route per host; two
+give you every skill twice.
 
 ### Which skills
 
@@ -111,7 +98,7 @@ already on `PATH` and no startup file already mentions it.
 ## Update
 
 - CLI (and `PATH`): `compose-render self-update`; a release before 2.106.0
-  names it `update` (`compose-render update`, or `compose-preview update`).
+  names it `update` (`compose-render update`, or the deprecated `compose-preview update`).
   `--no-modify-path` leaves startup files alone; older CLIs whose `update`
   doesn't accept the flag take `MODIFY_PATH=0 compose-preview update`.
 - npx-installed skills: `npx skills update`.

@@ -45,7 +45,7 @@ someone else's. Do not paraphrase the code, do not drop it because it looks
 redundant, and do not "helpfully" shorten the URL.
 
 The command then blocks until they approve, and stores the token it gets back.
-After that, ordinary `compose-preview` commands against that host just work.
+After that, ordinary `compose-render` commands against that host just work.
 
 `--label` is shown to the approver as the *purpose*, so make it specific — an
 issue number and what you are trying to see. "compose-render CLI on some-host"

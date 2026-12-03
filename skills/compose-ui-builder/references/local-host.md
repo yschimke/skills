@@ -102,7 +102,7 @@ with `Authorization: Bearer <grant>` (a bare `GET /mcp` answers 405 — POST is
 the transport). Tool names are the `ui_builder_*` family this skill uses
 throughout, so the rest of the skill applies unchanged.
 
-**Standalone stdio MCP.** `compose-preview mcp serve --ui-builder-url
+**Standalone stdio MCP.** `compose-render mcp serve --ui-builder-url
 http://127.0.0.1:8723`, with `COMPOSE_PREVIEW_UI_BUILDER_TOKEN` exported — it is
 read from the environment and **never accepted as an argv value**. This server
 speaks the versioned v1 design API, and its tools are named differently from the

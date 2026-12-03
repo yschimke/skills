@@ -14,7 +14,7 @@ Most confusion is local instructions aimed at the hosted server, or the reverse.
 | | **Local daemon MCP** (this file) | **Hosted catalog MCP** ([catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md)) |
 | --- | --- | --- |
 | What it renders | *your* project's `@Preview`s, on your machine | published library catalogs (Material 3, Wear M3, …) and UI Builder designs |
-| Launched as | `compose-preview mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-render serve` host's `/mcp`) |
+| Launched as | `compose-render mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-render serve` host's `/mcp`) |
 | Tools | `render_preview`, `render_matrix`, `find_previews_for_file`, … | `catalog_*` and `ui_builder_*` |
 | Needs a checkout | yes | no |
 | Credential | none: it is your machine | a scoped grant, always ([server-access.md](../../compose-catalog/references/server-access.md)) |
@@ -39,9 +39,9 @@ that one URL and nothing else.
 - Browser links on `ui.coo.ee` (the start page, a UI Builder design page) are
   web pages, not MCP configuration, and are fine to share as they are.
 
-The `compose-preview` plugin from
-[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#install)
-already wires this URL (on a host with no shell or Java, its `compose-catalogs`
+The `compose-ui-builder` and `compose-preview` plugins from
+[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#quick-start)
+already wire this URL (on a host with no shell or Java, its `compose-catalogs`
 plugin wires it alone). To add it by hand, per-host commands are in its
 [host setup notes](https://github.com/yschimke/compose-agent-plugins/blob/main/docs/host-setup.md).
 People new to the UI Builder start at <https://ui.coo.ee/start>.
@@ -122,9 +122,9 @@ compose-render mcp install   # prepares every plugin-applied module, registers w
 compose-render mcp doctor    # verifies per-module state (descriptor present, enabled=true)
 ```
 
-Use **one** registration route. The `compose-preview` plugin from
-[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#install)
-registers this server and the hosted one itself; with it installed, don't also let `mcp install` register hosts. Two
+Use **one** registration route. The `compose-render` and `compose-preview` plugins from
+[compose-agent-plugins](https://github.com/yschimke/compose-agent-plugins#quick-start)
+register this server themselves; with one installed, don't also let `mcp install` register hosts. Two
 registrations of the same server give you two copies of every tool. Which hosts
 `mcp install` detects, the flags that force or skip one, and where each entry is
 written are in the
@@ -220,7 +220,7 @@ for the full table) cover the rest:
 The local server can also run a whole APK in Robolectric's simulator, over
 `android-simulator <apk> --control stdio`. These tools come from
 [compose-preview-mcp](https://github.com/yschimke/compose-preview-mcp/blob/main/docs/LOCAL_MCP.md),
-which `compose-preview mcp serve` resolves; they ship in its next release after
+which `compose-render mcp serve` resolves; they ship in its next release after
 v4.12.0 and need a CLI with `launch` (v2.75.0 or later; `network`, `dataLayer`,
 `playServices`, the screen commands, restart, reload and `adb` need the release after it;
 `simulator_adb` also needs the CLI's `--adb` device event). Use only what `tools/list`

@@ -21,7 +21,7 @@ deterministic. Use the simulator when the question is about the **running app**.
 | An app module and its androidTest suite | `./gradlew :app:simulatorDebugAndroidTest`, then read `results.json` ([simulator-tests.md](./references/simulator-tests.md)). |
 
 The MCP tools are served by `android-simulator mcp serve` from the release after v0.6.0, and by
-`compose-preview mcp serve` before that; the tool names and arguments are the same. Check
+`compose-render mcp serve` before that; the tool names and arguments are the same. Check
 `android-simulator --help` before relying on a flag.
 
 ## The loop
