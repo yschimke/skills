@@ -23,10 +23,12 @@ deterministic. Use the simulator when the question is about the **running app**.
 
 The MCP tools are served by `android-simulator mcp serve` from the release after v0.6.0, and by
 `compose-render mcp serve` before that; the tool names and arguments are the same. Check
-`android-simulator --help` before relying on a flag. `simulator_command` forwards any `cmd`, but
-its schema's list lags the control channel (`auth`, `backup`, `restore`, `controls`, `splash`,
-`glasses`, `touchpad` and others are missing from it, as of v0.25.0): if your host refuses one, send it with
-`android-simulator cmd` against a session daemon instead.
+`android-simulator --help` before relying on a flag. From v0.26.0, `simulator_command`'s schema
+names every control-channel command and also accepts commands that plugins add: send
+`{"cmd":"plugins"}` to list each loaded plugin's commands and their usage. Up to v0.25.0 the list
+lacks `auth`, `backup`, `restore`, `controls`, `splash`, `glasses`, `touchpad` and others; the
+server still forwards them, but if your host refuses one, send it with `android-simulator cmd`
+against a session daemon instead.
 
 ## The loop
 
