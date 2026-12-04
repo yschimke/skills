@@ -172,14 +172,17 @@ simulator_stop       {}
 ```
 
 Prefer `find` / `hierarchy` (text) over screenshots to locate things; take a screenshot only to
-judge how something looks. `simulator_command`'s `cmd` list covers the interaction, component,
-permission, `shell`, display and fold (`device`, `resize`, `rotate`, `posture`, `fontScale`,
-`displays`), `battery` / `location` / `timezone`, `network` / `wifi` / `bluetooth`, `audio`,
-`dataLayer`, screen-power, `companion`, `playServices`, home-screen and Wear system UI commands
-(`rotary`, `tiles`, `watchface`, `clock`, `health`, …). The server forwards any `cmd`, but the
-schema's list still lacks `auth`, `backup`, `restore`, `restoreCredential`, `controls`, `plugins`,
-`splash`, `glasses`, `touchpad`, `keyboard`, `statusBar` and others (v0.25.0); if your host
-refuses one, use `android-simulator start` / `cmd` instead. Launch options with no MCP argument
+judge how something looks. From v0.26.0, `simulator_command`'s `cmd` list names every
+control-channel command: interaction, component, permission, `shell`, display and fold, radios,
+`dataLayer`, screen power, the phone and Wear system UI (`statusBar`, `lockScreen`, `keyboard`,
+`tiles`, `watchface`, `whs`, …), `backup` / `restore`, and the bundled plugins' commands (`auth`,
+`blockstore`, `restoreCredential`, `splash`, `glasses`, `billing`, …). The tool description gives
+each one's arguments. Plugins can add commands the schema does not name; `cmd` accepts any name,
+`{"cmd":"plugins"}` lists each loaded plugin's commands with their usage, and an `unknown command`
+error names the ones that are loaded. Up to v0.25.0 the schema's list lacks `auth`, `backup`,
+`restore`, `restoreCredential`, `controls`, `plugins`, `splash`, `glasses`, `touchpad`,
+`keyboard`, `statusBar` and others. The server still forwards them, but if your host refuses one,
+use `android-simulator start` / `cmd` instead. Launch options with no MCP argument
 (`--device`, `--max-heap`, `--model`, `--screen-size`, `--plugin`, `--audio`) need the CLI too.
 
 ## Driving it over stdio
