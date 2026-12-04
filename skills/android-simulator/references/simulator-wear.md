@@ -15,14 +15,19 @@ Over MCP, `simulator_launch` takes `pair` (the Wear APK) or `pairModule` (with `
 `simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_restart`,
 `simulator_reload` and `simulator_update` take `device: "watch"`; and `simulator_command` takes
 `dataLayer`, `companion`,
-`screen`, `ambient`, `tilt`, `wake`, `palm` and `sleep`. The system UI commands and `rotary` need
-`launch --control stdio` (or `android-simulator start` / `cmd`) directly.
+`screen`, `ambient`, `tilt`, `wake`, `palm` and `sleep`, and the system UI commands (`rotary`,
+`home`, `launcher`, `notifications`, `ongoing`, `tiles`, `watchface`, `clock`, `health`,
+`weather`, `quickSettings`). `simulator_launch` takes `launcher`, `tiles`, `widgets`, `watchface`,
+`dwfRuntime` and `themeFromWatchface`; `simulator_watchface_snapshot` returns the face's status
+and a PNG in one call. `whs`, `wearComplications` and `controls` are not in `simulator_command`'s
+list yet: use `android-simulator cmd` if your host refuses them.
 
 | You want to check | Use |
 | --- | --- |
 | a screen of the app | a [wear-ui.md](../../compose-preview/references/wear-ui.md) preview render (cheaper) |
 | navigation, the crown, the whole app | `launch wear.apk --control stdio`, `rotary` |
-| tiles, Wear Widgets, notifications, ongoing activities | `--launcher` / `--tile <service>` |
+| tiles, Wear Widgets, notifications, ongoing activities | the app's widgets are added by default; `--launcher` / `--tile <service>` |
+| the app's watch face or a Watch Face Format face, complications | `--watchface <apk>`, `watchface` {op} ([below](#watch-faces-and-complications)) |
 | the app's ambient UI, or that it pauses when the screen sleeps | `ambient`, `palm`, `tilt` |
 | phone ↔ watch sync with both real apps | `phone.apk --pair wear.apk`, or `--project <dir> --module :androidApp --pair-module :wearApp` |
 | one app's sync against scripted peer data or errors | `--data-layer agent` |
@@ -30,6 +35,13 @@ Over MCP, `simulator_launch` takes `pair` (the Wear APK) or `pairModule` (with `
 | a companion-device association (`CompanionDeviceManager.associate`) | `companion` |
 
 ## The watch face, tiles and notifications
+
+**Added by default.** As a person would after installing it, the watch puts the app's Wear Widgets
+in its carousel and binds each of its complication data sources to a slot of the watch face when
+the session starts, so a Wear app that has either gets the system UI below without `--launcher`.
+Tiles stay on the carousel's add page (`tiles {op:"add"}`). `--no-auto-surfaces` adds neither and
+leaves the launch as it was; `--tile` chooses the carousel's contents itself. The `wear-widgets`
+and `wear-watchface` control panels (`controls`) switch them while the app runs.
 
 `--launcher` on a Wear app (or any `--tile <service>`, repeatable) puts a Wear OS system UI under
 it: a demo watch face at the bottom of the back stack, with the launcher, notification stream,
@@ -62,9 +74,38 @@ as Wear draws them (actions, `WearableExtender`, inline-reply choices), and `not
 views carry `sim:id/…` resource ids (`tile`, `notification_card`, `launcher_item`, …), so `find`
 and `tap` reach them too.
 
-Limits: no Watch Face Format or `WatchFaceService` faces, no complications;
-`TileUpdateRequester` is not wired (use `tiles {op:"refresh"}`); widgets draw at their large
-container size only.
+Limits: `TileUpdateRequester` is not wired (use `tiles {op:"refresh"}`). A widget is drawn as
+its container, at the provider's `preferredType` (small or large), with no card around it.
+
+### Watch faces and complications
+
+`watchface {op:"set"}` (or `launch --watchface <apk|pkg|component>`) replaces the demo face with an
+androidx `WatchFaceService` face or a Watch Face Format (`watch_face_info.xml`) face. A WFF face
+runs on Google's `DeclarativeWatchFaceRuntime.apk` when it is cached (`android-simulator
+dwf-runtime pull --from-adb` from a Wear emulator), else compiled to Remote Compose in-process
+(`--dwf-runtime auto`, the default for `launch <wff.apk>`).
+
+```
+→ {"cmd":"watchface","op":"complication","slot":0,"component":".complication.StepsDataSource"}
+→ {"cmd":"health","steps":8200,"stepGoal":10000}       # WFF [STEP_PERCENT] and the source follow
+→ {"cmd":"clock","time":"10:10","frozen":true}
+→ {"cmd":"watchface","op":"status"}                     # face, slots and their values, palette
+→ {"cmd":"screenshot","path":"/tmp/face.png"}
+```
+
+- `watchface` ops: `status`, `set` / `unset`, `render`, `config` (user style, `flavor`),
+  `complication` / `uncomplication` (a data source in this APK, or one `--install`ed beside it;
+  without `component`, an inline fake with `type`, `text`, `title`, `value`, `min`, `max`), `tap`,
+  `theme`, and `push` / `pushed` / `removePush` for Watch Face Push.
+- `clock`, `health`, `weather` and `accel` drive what a face shows (time, steps and heart rate,
+  `[WEATHER.*]`, tilt).
+- A `ComplicationDataSourceUpdateRequester` push (the `wear-complications` plugin, API 34+) has the
+  face ask the source again; `{"cmd":"wearComplications"}` lists the active slots and what each app
+  pushed. Only sources in the watch's own process count as active.
+- The face's palette becomes the watch's dynamic Material 3 colors (`--no-theme-from-watchface`
+  turns that off).
+- `--scenario <file.jsonl>` replays steps headlessly with snapshots and `expect` checks, and
+  writes `report.json` (exit 2 on a failed step).
 
 **Back** on a watch: an app that opted in to `android:enableOnBackInvokedCallback` gets Back
 through its `OnBackInvokedCallback`, which is how `SwipeDismissableNavHost` and Horologist pop one

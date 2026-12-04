@@ -69,7 +69,7 @@ the CLIs you need:
 | [`compose-preview`](skills/compose-preview/SKILL.md) | Render your project's `@Preview` composables to PNG and look at them, verify UI edits, compare before/after. | Default |
 | [`compose-catalog`](skills/compose-catalog/SKILL.md) | Look up and render library components (Material 3, Wear M3) on the hosted catalogs, with no project. | Default |
 | [`compose-design-review`](skills/compose-design-review/SKILL.md) | Review Compose UI against design guidelines and accessibility (ATF) checks. | Default |
-| [`android-simulator`](skills/android-simulator/SKILL.md) | Run a whole Android, Wear, car or XR app in Robolectric's simulator, with no emulator or device. | Default |
+| [`android-simulator`](skills/android-simulator/SKILL.md) | Run a whole Android, Wear, car, XR or AI-glasses app in Robolectric's simulator, locally or on sim.coo.ee, with no emulator or device. | Default |
 | [`compose-ui-builder`](skills/compose-ui-builder/SKILL.md) | Design a screen or Wear widget in the UI Builder over MCP and turn it into Compose code. | Default |
 | [`compose-preview-review`](skills/compose-preview-review/SKILL.md) | Review a pull request that changes Compose UI by rendering base and head and diffing them. | Optional: `install.sh --skills compose-preview-review,compose-preview-ci`, `npx skills add yschimke/skills --skill compose-preview-review`, or `/plugin install compose-review@compose-agent-plugins` |
 | [`compose-preview-ci`](skills/compose-preview-ci/SKILL.md) | Set up GitHub Actions that post before/after renders on PRs, fork PRs included. | Optional, as above |

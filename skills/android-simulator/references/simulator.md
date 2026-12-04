@@ -15,6 +15,8 @@ this page is the agent's subset. Companion pages cover the larger areas:
 - [simulator-iterate.md](./simulator-iterate.md): the edit-run loop. `restart` and `update` in
   place, live reload from the app's Gradle project (`--project`, `reload`, `--live`), and
   `--adb`, the simulator as a device adb and Android Studio see.
+- [simulator-remote.md](./simulator-remote.md): the same app on a simulator service
+  (sim.coo.ee) with `android-simulator remote`, and pull requests' published builds.
 
 **Availability.** The standalone `android-simulator` command takes the same arguments as the
 older `compose-preview android-simulator` (CLI v2.75.0 onwards, still there as a deprecated alias) with the commands below, adb equivalents, form
@@ -52,14 +54,24 @@ round display, or "does this APK start at all". For one composable's look, a `@P
 | the app's "Play services missing / outdated" path | `--play-services none` / `outdated` | `playServices` ([below](#google-play-services)) |
 | sign-in: saved passwords, passkeys, Sign in with Google, a biometric prompt | `--control stdio` | `credentials`, `auth`, `biometric` ([below](#sign-in-credentials-and-backup)) |
 | a move to a new phone: backup rules, zero-tap sign-in restore | `--screen-lock` | `backup`, `restore`, `restoreCredential` ([below](#sign-in-credentials-and-backup)) |
+| Google sign-in with several accounts, legacy `GoogleSignIn`'s picker and consent | `--control stdio` | `auth` `accounts`, `picker: "ask"`, `answer` ([below](#sign-in-credentials-and-backup)) |
+| a plugin's simulated state: location, Health Services, billing, Cast, … | `--control stdio` | `controls` ([below](#plugins-and-control-panels)) |
+| media playback, its volume, what it played | `--control stdio` | `audio` ([below](#audio)) |
 | Firebase Auth/Firestore/RTDB/Storage/Functions, FCM, Remote Config | `--firebase-emulator auto` or `firebase.json` | `firebase` ([below](#firebase)) |
 | a code or resource edit, running | `--project <dir>` | `reload`, or `--live` ([simulator-iterate.md](./simulator-iterate.md#iterate-on-an-app-live-reload)) |
 | a cold start with existing data, a rebuilt APK | `--control stdio` | `restart`, `update` ([simulator-iterate.md](./simulator-iterate.md#restart-and-update)) |
 | an adb-only tool or Android Studio against it | `--adb` | `adb install`, `adb shell` ([simulator-iterate.md](./simulator-iterate.md#as-a-device---adb)) |
+| no Java 21 or SDK here, or an app hosted on sim.coo.ee | `android-simulator remote run <app>` | the same commands ([simulator-remote.md](./simulator-remote.md)) |
 
 What it cannot do (condensed from upstream's Constraints):
 
-- **No native code** (`.so`), and **no real Google Play services**: Play services is reported
+- **Little native code** (`.so`): a library with a host build in android-simulator's
+  `host-natives` index (Compose's graphics-path, AndroidX sqlite-bundled and Ink, zstd-jni, JNA,
+  libsignal, Rive, Filament, …) runs on it; any other `System.loadLibrary` throws, and the
+  control channel sends an `error` event with `kind: native`. On a Linux x86_64 host, a React
+  Native APK runs on its **own** x86_64 libraries by default (`ANDROID_SIMULATOR_BIONIC=off` turns
+  that off). Flutter and Unity do not run: `--blockers` lists what an APK uses that the simulator
+  cannot run, frameworks first, and exits. **No real Google Play services**: Play services is reported
   installed ([below](#google-play-services)), and its common clients are simulated in its place
   (sign-in, Block Store, Restore Credentials, location, Maps, and more), not run. The Data Layer is
   simulated only under `--pair` or `--data-layer agent`. Firebase works against the real Local Emulator Suite
@@ -69,14 +81,16 @@ What it cannot do (condensed from upstream's Constraints):
   singletons live on. For a truly clean start, `restart` (with `"keepData":false` for a clean
   install; [simulator-iterate.md](./simulator-iterate.md#restart-and-update)).
 - **Little system UI**: share sheets and other system-only intents arrive as an `error` event;
-  the Wi-Fi and Bluetooth dialogs and settings panels are answered for you. A home screen and
-  widgets exist only with `--launcher`; on Wear, the face is a demo face (no Watch Face Format, no
-  complications).
-- **No bindings to other packages**; split APKs and App Bundles must be merged into one APK first.
+  the Wi-Fi and Bluetooth dialogs and settings panels are answered for you. A phone's home screen
+  and widgets exist only with `--launcher`; a Wear app with widgets or complications gets the
+  watch's system UI by default ([simulator-wear.md](./simulator-wear.md)).
+- **No bindings to other packages' services** (Play services); an `--install`ed app beside the
+  first is a separate simulator. Split sets (`.apks`, `.apkm`, `.xapk`, a directory of splits) are
+  merged at launch.
 - **Fidelity**: Robolectric's native graphics, close to a device but not pixel-identical. Stack
   traces show `Unknown Source` for app frames.
-- **XR** runs in Home Space only (2D fallbacks; no `Subspace` or 3D). **Glimmer** has no touchpad
-  or input focus, so focus-driven navigation does not work.
+- **XR** runs in Home Space only (2D fallbacks; no `Subspace`, Full Space or 3D). **AI glasses**
+  (Glimmer) have their touchpad and D-pad, but no glasses sensors, camera or microphone.
 
 ## Quick start
 
@@ -109,7 +123,10 @@ agent's screenshots. `--hide-agent` turns it off; `--headless` forces no window 
 
 Other flags: `--form-factor phone|wear|glimmer|xr`, `--device <preset>`, `--display <spec>`
 (repeatable), `--qualifiers <q>`, `--font-scale <f>`, `--sdk <n>` (default 36), `--jar <path>`,
-`--no-providers`, `--java <jdk>`, `--verbose`; and, newer: `--network <mode>[,airplane]`,
+`--no-providers`, `--java <jdk>`, `--verbose`; `--model <m>` (`Build.MODEL`), `--screen-size <WxH>`
+(exact pixels), `--audio host|mute|none` and `--audio-record <wav>` ([below](#audio)), `--plugin
+<jar-or-dir>` and `--disable-plugin <id>` ([below](#plugins-and-control-panels)),
+`--no-auto-surfaces` (Wear: don't add the app's widgets and complications); and, older: `--network <mode>[,airplane]`,
 `--launcher`, `--widget <provider>`, `--tile <service>`, `--pair <wear.apk>`,
 `--pair-module <module>`, `--pair-qualifiers <q>`, `--data-layer agent`, `--fingerprint <f>`
 (replaces `Build.FINGERPRINT`'s `robolectric`, which some apps check to skip real work),
@@ -121,11 +138,12 @@ with `--module`, `--pair-module`, `--variant`, `--live`, `--gradle-arg`
 ## Driving it over MCP
 
 The local MCP server (`android-simulator mcp serve`, or `compose-render mcp serve`; see [mcp.md](../../compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
-`launch --control stdio` in nine tools:
+`launch --control stdio` in eleven tools (`simulator_open` and `simulator_watchface_snapshot`
+besides the nine below):
 
 | Tool | Does |
 | --- | --- |
-| `simulator_launch` `{apk?, headless?, showAgent?, qualifiers?, fontScale?, sdk?, java?, network?, dataLayer?, fingerprint?, playServices?, pair?, pairModule?, pairQualifiers?, firebaseEmulator?, firebaseProject?, standby?, project?, module?, variant?, live?, gradleArgs?, adb?, formFactor?}` | starts one and waits for `ready`: a simulator id, the package, display size, first activity; with `adb`, the `device` (serial, ports) too. `apk` is required unless `project` or `adb` is given |
+| `simulator_launch` `{apk?, headless?, showAgent?, qualifiers?, fontScale?, sdk?, java?, network?, dataLayer?, fingerprint?, playServices?, pair?, pairModule?, pairQualifiers?, install?, firebaseEmulator?, firebaseProject?, standby?, project?, module?, variant?, live?, gradleArgs?, adb?, formFactor?, launcher?, widgets?, tiles?, displays?, watchface?, dwfRuntime?, themeFromWatchface?}` | starts one and waits for `ready`: a simulator id, the package, display size, first activity; with `adb`, the `device` (serial, ports) too. `apk` is required unless `project` or `adb` is given |
 | `simulator_command` `{simulator?, device?, cmd, …}` | one control command, arguments beside `cmd`; returns `result` plus the `events` since the last call |
 | `simulator_screenshot` `{simulator?, device?, path?}` | the display as an image; with `path`, written to disk instead of inlined |
 | `simulator_logs` `{simulator?, device?, contains?, lines?}` | the latest lines it logged (the app's logcat, Robolectric, stack traces), plus the events since the last call |
@@ -133,6 +151,8 @@ The local MCP server (`android-simulator mcp serve`, or `compose-render mcp serv
 | `simulator_reload` `{simulator?, device?, files?, full?, keepData?}` | with `project`: compile the edit (through the preview build when `files` names it) and hot-swap or restart on the changed classes; `device: "watch"` reloads `pairModule` ([simulator-iterate.md](./simulator-iterate.md#iterate-on-an-app-live-reload)) |
 | `simulator_adb` `{simulator?, args \| command, output?, timeoutMs?}` | with `adb`: runs the SDK's `adb -s <serial>` against it; `exitCode`, `stdout` (or bytes written to `output`), `stderr`, events ([simulator-iterate.md](./simulator-iterate.md#over-mcp-simulator_adb)) |
 | `simulator_stop` `{simulator?}` | ends it; every simulator also ends with the server |
+| `simulator_open` `{simulator?, device?}` | opens the interactive view (an MCP App) in hosts that show one |
+| `simulator_watchface_snapshot` `{simulator?, device?}` | the watch face's status (face, palette, slots and their values) and a PNG in one call |
 
 `network` takes the same value as `--network` (`"offline"`, `"cellular,airplane"`),
 `"dataLayer":"agent"` makes you the app's Data Layer peer, and `pair` (a Wear APK) or `pairModule`
@@ -153,14 +173,14 @@ simulator_stop       {}
 
 Prefer `find` / `hierarchy` (text) over screenshots to locate things; take a screenshot only to
 judge how something looks. `simulator_command`'s `cmd` list covers the interaction, component,
-permission, `shell`, `display`, `network` / `wifi` / `bluetooth`, `dataLayer` and screen-power
-(`screen`, `ambient`, `tilt`, `wake`, `palm`, `sleep`), `companion` and `playServices`
-commands. Not in it yet: `rotary`, the fold and device commands (`device`, `resize`, `rotate`,
-`posture`, `fontScale`, `displays`, `battery`, `location`, `timezone`), the home-screen and Wear
-system UI commands, and the `--launcher`, `--device`, `--display` and `--max-heap` launch
-options. Reach them
-through `shell` where an adb line exists (`wm size`, `wm density`, `cmd uimode night yes`,
-`input keyevent KEYCODE_POWER`), or drive `launch --control stdio` directly.
+permission, `shell`, display and fold (`device`, `resize`, `rotate`, `posture`, `fontScale`,
+`displays`), `battery` / `location` / `timezone`, `network` / `wifi` / `bluetooth`, `audio`,
+`dataLayer`, screen-power, `companion`, `playServices`, home-screen and Wear system UI commands
+(`rotary`, `tiles`, `watchface`, `clock`, `health`, …). The server forwards any `cmd`, but the
+schema's list still lacks `auth`, `backup`, `restore`, `restoreCredential`, `controls`, `plugins`,
+`splash`, `glasses`, `touchpad`, `keyboard`, `statusBar` and others (v0.25.0); if your host
+refuses one, use `android-simulator start` / `cmd` instead. Launch options with no MCP argument
+(`--device`, `--max-heap`, `--model`, `--screen-size`, `--plugin`, `--audio`) need the CLI too.
 
 ## Driving it over stdio
 
@@ -220,7 +240,7 @@ matches. **Intents**: `{action, data, type, package, component, categories, flag
 
 | Family | Commands |
 | --- | --- |
-| Look | `screenshot` {`path`?, `display`?, `square`?}, `hierarchy` {`flat`?, `path`?}, `find` {selector}, `info`, `ping` |
+| Look | `screenshot` {`path`?, `display`?, `square`?, `app`?}, `hierarchy` {`flat`?, `path`?}, `find` {selector}, `info`, `ping` |
 | Input | `tap` {x,y \| selector}, `longPress`, `swipe` {x1,y1,x2,y2, `durationMs`?, `holdMs`?}, `key` {`BACK` / `ENTER` / `POWER` / code / array}, `back` (reply `via`: below), `text` {`text`}, `rotary` (Wear crown), `wait` {`ms`} |
 | Activities | `launch`, `finish`, `activities` (the back stack), `startActivity` {intent, `forceStop`?}, `forceStop`, `clearData` |
 | Services, broadcasts | `startService` / `stopService`, `bindService` / `unbindService`, `services`, `broadcast` {intent} |
@@ -232,13 +252,16 @@ matches. **Intents**: `{action, data, type, package, component, categories, flag
 | Sign-in, backup | `credentials` {`policy`?: `auto`/`ask`/`cancel`, `answer`?, `save`?}, `auth` {`action`?, account fields, `authorized`?}, `biometric` {`policy`?: `ask`/`succeed`/`cancel`, `answer`?, `secure`?}, `backup` {`to`, `transport`?}, `restore` {`from`?, `transport`?} ([below](#sign-in-credentials-and-backup)) |
 | Restart, reload | `restart` {`keepData`?}, `update` {`apk`, `keepData`?}, `reload` {`full`?, `keepData`?, `hotswap`?, `compile`?}, `snapshotData` {`to`} ([simulator-iterate.md](./simulator-iterate.md)) |
 | adb | `shell` {`command`: an adb shell line} |
+| Plugins | `plugins` (the loaded plugins and their commands), `controls` {`op`?: `list` / `set`, `panel`, `key` + `value` / `values`} ([below](#plugins-and-control-panels)) |
+| Media, launch | `audio` {`mute`?, `volume`?, `record`?} ([below](#audio)), `splash` {`op`?: `state` / `show` / `hide`} ([below](#splash-screen)) |
+| AI glasses | `glasses` {`active`?, `batteryLevel`?, `charging`?, `action`?: `camera`}, `touchpad` {`gesture`: `swipe_forward` / `swipe_backward` / `swipe_up` / `swipe_down` / `tap`} |
 | Display, device | `qualifiers` {`+night`, `+fr-rFR`}, `resize`, `device`, `rotate`, `posture`, `fontScale`, `display`, `battery`, `location`, `timezone` |
 | Displays | `displays` {`action`: list / add / remove / change} |
 | Network, radios | `network` {mode, wifi, data, airplane, latencyMs, kbps, block, …}, `wifi` {op}, `bluetooth` {op}: [simulator-network.md](./simulator-network.md) |
 | Screen power | `screen` {state}, `ambient`, `tilt` / `wake`, `palm` / `sleep`: [simulator-wear.md](./simulator-wear.md#ambient-mode-and-screen-power) |
 | Data Layer | `dataLayer` {action, …} with `--pair` or `--data-layer agent`: [simulator-wear.md](./simulator-wear.md) |
 | Home screen (`--launcher`) | `home`, `drawer`, `shortcuts`, `shortcut`, `widgets`, `widget` {action}, `picker` |
-| Wear system UI (`--launcher`) | `home`, `launcher`, `notifications` {op}, `ongoing`, `tiles` {op}, `health`, `quickSettings` |
+| Wear system UI | `home`, `launcher`, `notifications` {op}, `ongoing`, `tiles` {op}, `watchface` {op}, `clock`, `health`, `weather`, `quickSettings`, `wearComplications`: [simulator-wear.md](./simulator-wear.md) |
 | End | `quit` |
 
 **Back** goes where a device sends it. A window that opted in to the callback API
@@ -299,13 +322,28 @@ keystore](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR
 and [Backup, restore and Restore
 Credentials](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR.md#backup-restore-and-restore-credentials).
 
+- **Google accounts.** The device holds one or more Google accounts; the current one is what One
+  Tap, Credential Manager and `AuthorizationClient` hand out. `auth` `addAccount` / `removeAccount`
+  / `selectAccount` (an email) manage them, and `accounts` (a list of emails or account objects,
+  the first current) replaces them all, also in a `--state` fixture:
+  `{"auth":{"picker":"ask","accounts":["ada@example.com","bob@example.com"]}}`. The accounts go
+  with every backup transport.
+- **Legacy `GoogleSignIn`** separates the device's account from the app's sign-in, as a phone
+  does: `getLastSignedInAccount` is null until the app signs in. `getSignInIntent`'s account picker
+  follows `auth` `picker`: `auto` (the default) picks the current account, `cancel` backs out, and
+  `ask` draws "Choose an account" over the app and raises a `prompt` event (`kind: googleSignIn`,
+  `step: chooseAccount`, then `consent` for an account new to the app). Answer by tapping an
+  account's email, or with `auth` `answer` (`account` with an `email`?, `continue`, `cancel`);
+  `"answer":"account","consent":true` does both steps. `appSignedIn: true` (or an email) starts
+  the app signed in, `action: appSignOut` signs it out, and `authorized: false` makes the account
+  new to the app again.
 - **Credential Manager** (API 34+): a saved password is returned to a password request (`credentials`
   `save` adds one); `{"cmd":"credentials","policy":"ask"}` makes each request a `credentials` event
   to answer. **Sign in with Google** (`GetGoogleIdOption`, `GetSignInWithGoogleOption`) is answered
   with the `auth` command's account (`simulator@example.com` by default): an ID token for the
   request's server client id and nonce. `filterByAuthorizedAccounts` finds no account until it has
   signed in once (`auth` `authorized: true` makes a returning user); `auth` `signOut` gives none.
-  Play services' older `GoogleSignIn` and One Tap use the same account.
+  One Tap uses the same account.
 - **Biometric and screen lock**: `biometric` answers `BiometricPrompt` (`policy` `ask` / `succeed` /
   `cancel`), and `secure: true` sets a screen lock. A launch has none: `--screen-lock` starts with
   one, the only way to give an `--instrument` / `--android-test` run one.
@@ -421,8 +459,9 @@ detection, `--qualifiers` the display.
 | --- | --- | --- | --- |
 | phone | anything else | `w360dp-h640dp-hdpi` | |
 | wear | required `android.hardware.type.watch` feature | 454×454 round (`wearos_large_round`) | `rotary` |
-| glimmer | an `xr_projected` activity, or code using `androidx.xr.glimmer` | `w960dp-h720dp-land-mdpi` glasses display | |
-| xr | `android.software.xr.api.*` feature, or `androidx.xr.compose` / `scenecore` | `w1024dp-h720dp-land-mdpi` Home Space panel | |
+| glimmer | an `xr_projected` activity, or code using `androidx.xr.glimmer` | 450×394 at 160 dpi, the AI glasses emulator's projected display | `touchpad`, the glasses' D-pad |
+| xr | a *required* `android.software.xr.api.*` feature (an optional one stays a phone) | `w1024dp-h640dp-large-land-night-xhdpi`, the XR emulator's Home Space panel | |
+| car | a required `android.hardware.type.automotive` feature, or a Car App Library `CarAppService` with no launcher activity | `w1024dp-h768dp-land-car-mdpi` | the car host's back |
 
 - **Wear.** `isScreenRound()` and the `watch` UI mode read as on a watch. `screenshot` is cropped
   to the circle, transparent outside it (`"square":true` keeps the corners). `rotary`
@@ -431,9 +470,16 @@ detection, `--qualifiers` the display.
   before the screenshot. The watch face, tiles, notifications, ambient mode and the Data Layer are
   on [simulator-wear.md](./simulator-wear.md). For single-screen checks,
   [wear-ui.md](../../compose-preview/references/wear-ui.md) previews are still cheaper.
-- **Glimmer.** The app's projected activity starts instead of its phone launcher. Cards answer
-  `tap`; focus navigation does not work (no touchpad).
-- **XR.** Home Space: spatial UI composes its 2D fallback (an `Orbiter` renders inline).
+- **Glimmer / AI glasses.** The app's projected activity starts instead of its phone launcher.
+  Cards answer `tap`; `touchpad` {`gesture`} strokes the glasses' touchpad, so a Glimmer list moves
+  its focus on `swipe_forward` / `swipe_backward` and clicks on `tap`. Launched as a phone
+  (`--form-factor phone`), an app with a projected activity gets a pair of glasses connected
+  (display 1): `isProjectedDeviceConnected` is true and "show on glasses" starts the projected
+  activity there (`screenshot` `"display":"all"`). A stand-in for Glasses Core's Projected service
+  answers `ProjectedDeviceController`; `glasses` sets its battery, active state and presses the
+  camera button.
+- **XR.** Home Space: spatial UI composes its 2D fallback (an `Orbiter` renders inline);
+  `requestFullSpace()` answers `Unsupported`.
 
 ## Devices and folds
 
@@ -443,8 +489,8 @@ Each reply is the `display` object.
 
 | Command | Arguments |
 | --- | --- |
-| `device` | `value`: `phone` (411×891dp), `foldable` (673×841dp, flat vertical fold), `foldable-folded`, `tablet` (1280×800dp), `desktop` (1920×1080dp); also `launch --device <preset>` |
-| `resize` | `widthDp`, `heightDp`, `density`?, `posture`? |
+| `device` | `value`: `phone` (411×891dp), `foldable` (673×841dp, flat vertical fold, zero width), `foldable-folded`, `tablet` (1280×800dp), `desktop` (1920×1080dp); also `launch --device <preset>` |
+| `resize` | `widthDp`, `heightDp`, `density`?, `posture`?, `orientation`?, `hingeDp`? (no fold unless `posture` gives one) |
 | `rotate` | `value`?: `0` / `90` / `180` / `270`, `portrait`, `landscape` (default a quarter turn) |
 | `posture` | `value`: `none`, `flat`, `half-opened`, `book`, `tabletop`; `orientation`?; `hingeDp`? (a hinge band, not a fold) |
 | `fontScale` | `value` |
@@ -534,7 +580,66 @@ Wear app, `--launcher` gives the watch's system UI instead: see
 - **Use a debug APK.** A debug build works best; that is what was tested (Now in Android's demo
   flavor, Confetti with `--sdk 36`). R8-minified APKs defeat the Data Layer simulation.
 - **The app skips real work under Robolectric?** Some apps check `Build.FINGERPRINT ==
-  "robolectric"` and show canned preview data; pass `--fingerprint <a device fingerprint>`.
+  "robolectric"` and show canned preview data; pass `--fingerprint <a device fingerprint>`
+  (`--model` for `Build.MODEL`).
 - **Network** is the host's when online: requests go out through the host JVM, its proxy and trust
   store. The simulated network decides whether they may, and how fast
   ([simulator-network.md](./simulator-network.md)).
+
+## Plugins and control panels
+
+Every simulated Play services, Play Store, Health Connect and Firebase API is a plugin loaded
+through android-simulator's published SPI (`ee.schimke.composeai:simulator-plugin-api`), and an app
+or SDK can add its own. Upstream:
+[Plugins](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR.md#plugins).
+
+- `{"cmd":"plugins"}` lists the loaded plugins, their `order` and their commands.
+- `--plugin <jar-or-dir>` (repeatable) loads one; a plugin packaged in a debug or `androidTest`
+  APK is found without it. `--disable-plugin <id>` (repeatable or comma-separated) turns one off,
+  e.g. `--disable-plugin splash-screen`.
+- **Control panels** are each plugin's simulated state as controls: `location`, `fused-location`,
+  `whs` (watch), `wear-watchface`, `wear-widgets`, `wear-complications`, `gms-auth`,
+  `play-billing`, `gms-pay`, `gms-ads`, `gms-cast`, `gms-home`, `gms-nearby`, `gms-scanner`,
+  `gms-maps`, `play-core`, `health-connect`, `firebase`, `gms-blockstore`,
+  `gms-restore-credential`, `play-install-referrer`, and AI glasses. Each reports whether the app
+  is using it (`active`).
+
+```
+→ {"cmd":"controls"}                                              # every panel: controls, values, active
+→ {"cmd":"controls","op":"set","panel":"whs","key":"steps","value":9000}
+→ {"cmd":"controls","op":"set","panel":"location","values":{"lat":51.5,"lng":-0.12}}
+← {"event":"controls","panel":{…}}                                # a panel's values or activity changed
+```
+
+A panel's `action` controls are buttons (`"value"` omitted presses one) and its `status` lines are
+read-only. Prefer a plugin's own command (`auth`, `billing`, `health`, …) when you know it; use
+`controls` to discover what a plugin simulates and to see which ones the app actually touched.
+The desktop window shows the same panels under View › Controls, and sim.coo.ee under the device.
+
+## Audio
+
+`AudioTrack` (Media3 / ExoPlayer's sink), `MediaPlayer` and `SoundPool` play in real time, paced at
+the track's rate. With a window they play through the host's speakers (`--audio host`); headless
+(`--control stdio`) they are silent but metered (`--audio mute`); `--audio none` keeps
+Robolectric's no-op audio. MP3, AAC, FLAC, Opus and Vorbis decoders and an AAC encoder are in
+`MediaCodecList` when `ffmpeg` is on the `PATH`. `audio` reports what is playing and its level, so
+an agent can check playback without listening:
+
+```
+→ {"cmd":"audio"}                          # state, tracks, outputs, volume, rmsDb / peakDb, nonSilentFrames
+→ {"cmd":"audio","volume":10}              # STREAM_MUSIC; VOLUME_CHANGED_ACTION is broadcast
+→ {"cmd":"audio","record":"/tmp/out.wav"}  # …then "record": false; or launch --audio-record <wav>
+```
+
+No video codecs or `MediaMuxer`.
+
+## Splash screen
+
+On API 31+ a phone launch shows Android 12's splash screen, drawn from the activity's theme
+(`windowSplashScreenBackground`, the animated or launcher icon, the branding image) and taken away
+when the app's first frame draws, or later if it holds it (`setKeepOnScreenCondition`). It is a
+`TYPE_APPLICATION_STARTING` window: in screenshots, but never touched, so taps and `hierarchy`
+reach the app beneath. `splash` events say `shown` and `hidden` (with `ms` and `reason`:
+`drawn`, `transferred`, `destroyed`, `timeout`, `command`). `{"cmd":"splash","op":"show"}` holds
+the resumed activity's splash up to look at until `op: "hide"`. No exit animation;
+`--disable-plugin splash-screen` launches without it. Watches, cars and TVs get none.
