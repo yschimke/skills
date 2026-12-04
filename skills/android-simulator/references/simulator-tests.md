@@ -16,6 +16,8 @@ somewhere an emulator can't run, such as a cloud sandbox or CI without KVM. Upst
   - `--shards`;
   - `--pool`.
 - Check `android-simulator --help` before relying on a flag.
+- **API 33 and up.** `--sdk` below 33 is refused before the simulator starts. A suite whose CI
+  runs an older emulator runs here at 33 or above.
 - The simulator needs a Java 21+ JDK: pass `--java <jdk>`, set `COMPOSE_PREVIEW_SIMULATOR_JAVA`, or
   in Gradle set `-PcomposePreview.simulatorJava=<jdk>`.
 
@@ -107,14 +109,23 @@ behave as they do on a device:
   Hilt/Koin/Metro-built activities);
 - Espresso (`onView`, clicks through `InputManager`);
 - `createAndroidComposeRule`, `waitUntil`;
-- `InstrumentationRegistry` (target and test contexts, the test APK's assets).
+- `InstrumentationRegistry` (target and test contexts, the test APK's assets);
+- UiAutomator (`UiDevice` searches the window in front; `pressBack`, `pressHome`, long presses,
+  `clickAndWait(Until.newWindow())`), with accessibility turned on as on a device, so Google's
+  Accessibility Test Framework checks run too;
+- `@SdkSuppress` and `@RequiresDevice` filtering, as AndroidJUnitRunner does;
+- Compose's `captureToImage()` from the test thread.
 
 Known gaps. Treat a failure in one of these as the simulator's, not the app's:
 
 - **Arguments:** `InstrumentationRegistry.getArguments()` is empty (no `-e` arguments).
-- **Not supported:** orchestrator, `@SdkSuppress` filtering, and `UiAutomator` / `UiDevice`. The
-  test APK's uiautomator classes are not loaded.
-- **Compose screenshots:** `captureToImage()` (`PixelCopy`) from the test thread fails.
+- **Not supported:** orchestrator, `ClassRule`-level isolation and a process per test.
+  `--instrument` does not combine with `--control`, `--pair`, `--install` or `--app`.
+- **UiAutomator** searches only the active window, and `UiAutomation.executeShellCommand` answers
+  with the adb translation's JSON, not the device tool's text. `GrantPermissionRule` and
+  `DeviceCapture` are untried.
+- **Shaders:** `Modifier.blur`'s runtime shader is rejected by Robolectric's native shader
+  compiler.
 - **Main-thread crash:** a crash on the main thread ends the run without per-test results, as it
   ends the process on a device.
 - **Clock:** the simulated clock can fall behind wall time while the UI animates. Tests that wait a
@@ -122,3 +133,19 @@ Known gaps. Treat a failure in one of these as the simulator's, not the app's:
 
 To see a failing test's screen, run the app with `android-simulator` instead
 ([simulator.md](./simulator.md)): it gives screenshots and a semantics tree.
+
+## AndroidX screenshot tests
+
+AndroidX's screenshot rule (`AndroidXScreenshotTestRule`) skips every test unless `Build.MODEL`
+contains `gphone`, and names its goldens after the model. To match an API 35 emulator's
+`*_emulator.png` goldens, give the simulator that emulator's model, density and exact screen:
+
+```sh
+android-simulator app-debug.apk --instrument app-debug-androidTest.apk \
+  --sdk 35 --model sdk_gphone64_x86_64 \
+  --qualifiers w411dp-h914dp-420dpi --screen-size 1080x2400
+```
+
+`--screen-size <WxH>` sizes the display in exact pixels; qualifiers alone size it in whole dp
+(`w411dp-h914dp-420dpi` is 1078×2399, not 1080×2400). `--qualifiers 420dpi-1080x2400` says the
+same.

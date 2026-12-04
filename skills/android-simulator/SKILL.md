@@ -1,6 +1,6 @@
 ---
 name: android-simulator
-description: "Run a whole Android, Wear OS, car or XR app (an APK, or a Gradle app module) in Robolectric's simulator, with no emulator or device. Use to drive or test a running app: navigation, deep links, runtime permissions, folds and multiple displays, network and Bluetooth, Wear tiles and phone sync, live reload, or its androidTest suite."
+description: "Run a whole Android, Wear OS, car, XR or AI-glasses app (an APK, or a Gradle app module) in Robolectric's simulator, locally or on a simulator service such as sim.coo.ee, with no emulator or device. Use to drive or test a running app: navigation, deep links, runtime permissions, sign-in, folds and multiple displays, network and Bluetooth, Wear tiles, widgets and complications, phone sync, live reload, or its androidTest suite."
 ---
 
 # Android simulator
@@ -18,11 +18,15 @@ deterministic. Use the simulator when the question is about the **running app**.
 | --- | --- |
 | The `simulator_*` MCP tools | `simulator_launch`, then `simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_stop`. See [simulator.md § Driving it over MCP](./references/simulator.md#driving-it-over-mcp). |
 | A shell | `android-simulator start <app.apk>` then `android-simulator cmd tap --text "Settings"`, `events`, `logs`, `stop` (built-in background session daemon), or raw `android-simulator <app.apk> --control stdio`. See [simulator.md § Driving it over stdio](./references/simulator.md#driving-it-over-stdio). |
+| No local Java 21 or Android SDK, or an app already on sim.coo.ee | `android-simulator remote run <app>` (or `start --server sim.coo.ee <app>`) drives a session on a deployed simulator service. See [simulator-remote.md](./references/simulator-remote.md). |
 | An app module and its androidTest suite | `./gradlew :app:simulatorDebugAndroidTest`, then read `results.json` ([simulator-tests.md](./references/simulator-tests.md)). |
 
 The MCP tools are served by `android-simulator mcp serve` from the release after v0.6.0, and by
 `compose-render mcp serve` before that; the tool names and arguments are the same. Check
-`android-simulator --help` before relying on a flag.
+`android-simulator --help` before relying on a flag. `simulator_command` forwards any `cmd`, but
+its schema's list lags the control channel (`auth`, `backup`, `restore`, `controls`, `splash`,
+`glasses`, `touchpad` and others are missing from it, as of v0.25.0): if your host refuses one, send it with
+`android-simulator cmd` against a session daemon instead.
 
 ## The loop
 
@@ -58,9 +62,11 @@ Read only what the task needs.
 | --- | --- |
 | Drive an app, the commands, adb equivalents, form factors, folds, multiple displays, home screen and widgets, permission `ask` policy, Play services state, sign-in (Credential Manager, Sign in with Google, biometric), backup / restore and zero-tap sign-in restore, Firebase | [simulator.md](./references/simulator.md) |
 | Network modes, real-traffic gating, Wi-Fi requests, Bluetooth / BLE / GATT | [simulator-network.md](./references/simulator-network.md) |
-| Wear: watch face, tiles, notifications, ambient and screen power, `--pair`, `--data-layer agent`, `ChannelClient`, companion devices | [simulator-wear.md](./references/simulator-wear.md) |
+| Wear: watch faces (androidx and Watch Face Format), complications, tiles and widgets (added by default), notifications, ambient and screen power, `--pair`, `--data-layer agent`, `ChannelClient`, companion devices | [simulator-wear.md](./references/simulator-wear.md) |
+| Plugins and their control panels (`controls`, `plugins`), audio playback (`audio`), the splash screen (`splash`), AI glasses (`glasses`, `touchpad`) | [simulator.md](./references/simulator.md#plugins-and-control-panels) |
+| Running on a simulator service (sim.coo.ee): `remote login`, `remote run`, `remote local`, `start --server` | [simulator-remote.md](./references/simulator-remote.md) |
 | Edit-run loop: `restart`, `update`, live reload (`--project`, `reload`, `--live`), `--adb` | [simulator-iterate.md](./references/simulator-iterate.md) |
-| The app's existing androidTest suite: `simulatorDebugAndroidTest`, `--instrument`, `--tests`, JSON results, `--pool`, `--shards` | [simulator-tests.md](./references/simulator-tests.md) |
+| The app's existing androidTest suite: `simulatorDebugAndroidTest`, `--instrument`, `--tests`, JSON results, `--pool`, `--shards`, AndroidX screenshot tests (`--model`, `--screen-size`) | [simulator-tests.md](./references/simulator-tests.md) |
 
 The full upstream reference is android-simulator's
 [`docs/SIMULATOR.md`](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR.md).
