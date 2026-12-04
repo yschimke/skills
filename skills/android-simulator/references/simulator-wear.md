@@ -19,8 +19,8 @@ Over MCP, `simulator_launch` takes `pair` (the Wear APK) or `pairModule` (with `
 `home`, `launcher`, `notifications`, `ongoing`, `tiles`, `watchface`, `clock`, `health`,
 `weather`, `quickSettings`). `simulator_launch` takes `launcher`, `tiles`, `widgets`, `watchface`,
 `dwfRuntime` and `themeFromWatchface`; `simulator_watchface_snapshot` returns the face's status
-and a PNG in one call. `whs`, `wearComplications` and `controls` are not in `simulator_command`'s
-list yet: use `android-simulator cmd` if your host refuses them.
+and a PNG in one call. From v0.26.0 `simulator_command` also names `whs`, `wearComplications`
+and `controls`; up to v0.25.0 use `android-simulator cmd` if your host refuses them.
 
 | You want to check | Use |
 | --- | --- |
