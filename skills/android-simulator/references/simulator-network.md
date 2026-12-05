@@ -5,8 +5,8 @@ The radios half of [simulator.md](./simulator.md): what the app sees from `Conne
 reference:
 [Network, Wi-Fi and Bluetooth](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR.md#network-wi-fi-and-bluetooth).
 Newer than CLI v2.75.0: check `android-simulator --help` for `--network`. Over MCP,
-`simulator_launch` takes `network` and `simulator_command` takes `network`, `wifi` and
-`bluetooth` with the same arguments.
+`simulator_launch` takes `network`, `networkReplay`, and `networkReplayMiss`, and
+`simulator_command` takes `network`, `http`, `wifi`, and `bluetooth` with the same arguments.
 
 | You want to check | Use |
 | --- | --- |
@@ -14,6 +14,7 @@ Newer than CLI v2.75.0: check `android-simulator --help` for `--network`. Over M
 | sync that waits for unmetered (WorkManager `UNMETERED`) | `network {mode:"cellular"}`, then `{mode:"wifi"}` |
 | a captive portal, a VPN, airplane mode | `mode: captive` / `vpn`, `airplane: true` |
 | loading states on a slow or flaky API | `network {latencyMs, kbps}`, `block` a host |
+| hermetic HAR replay or per-route HTTP faults / mocked bodies (OkHttp 5) | `--network-replay <file.har>`, `http {routes, addRoute, replay}`, `--state` `network.routes` ([below](#har-replay-and-per-route-fault-injection)) |
 | a `WifiNetworkSpecifier` connect, suggestions | `wifi {op:"request"}` and the `wifiRequest` event |
 | BLE scanning, a GATT peripheral, the enable dialog | `bluetooth {op:"advertise"}`, `gatt` events, `bluetooth {op:"request"}` |
 
@@ -52,6 +53,40 @@ refuses hosts (`api.x.com`, `*.ads.net`). This covers OkHttp, `HttpURLConnection
 and Android engines; NIO clients (Ktor CIO, `java.net.http.HttpClient`) see only the DNS failure.
 The reply's `traffic` counts what was `refused` and `cut`. Online, requests really go out through
 the host's network.
+
+## HAR replay and per-route fault injection
+
+From v0.31.0, the OkHttp 5 network inspector hook can answer matching requests from a HAR 1.2
+recording or from per-route rules without opening a socket, keeping CI runs hermetic even with
+`--network offline`:
+
+- **From launch / MCP:** `--network-replay <file.har>` and `--network-replay-miss fail|pass|error`
+  (default `fail`; MCP `simulator_launch`: `networkReplay`, `networkReplayMiss`). A HAR written by
+  `http {"har": "..."}` loads back unchanged (keeping `<redacted>` credential headers redacted).
+  Requests match by method, URL (query-order insensitive, with optional `ignoreQueryParams`), and
+  request body when entries share a URL (or always with `matchBody: true`). On a miss, `fail`
+  fails the call and emits an `error` event, `error` emits `error` and hits the real network, and
+  `pass` passes through quietly.
+- **Mid-flow (`http` or `network`):** set or clear `replay`, `replayMiss`, `ignoreQueryParams`,
+  `matchBody`, `routes`, `addRoute`, `clearRoutes`, or `resetReplay` at any point.
+- **Per-route rules in `--state` fixtures** (applied before `Application.onCreate()`):
+
+```yaml
+network:
+  routes:
+    - match: { method: GET, url: "https://api.example.com/v1/feed*" }
+      respond: { status: 503, delayMs: 2000 }
+    - match: { url: "*/v1/profile" }
+      respond: { status: 200, bodyFile: fixtures/profile-missing-fields.json }
+    - match: { host: "*.analytics.example" }
+      fail: connectionReset
+```
+
+Per-route rules run before HAR replay in list order (first match wins). `fail` takes
+`connectionReset`, `timeout`, `dnsError`, `eof`, `tlsError`, or `{kind, message?, delayMs?}`.
+`match` takes `method`, `url`, `host`, `path`, `bodyContains`, `headers`, and `times`. Only
+OkHttp 5 HTTP calls are intercepted (`HttpURLConnection`, Ktor CIO, Cronet, gRPC and WebSockets
+are not covered).
 
 ## Wi-Fi
 

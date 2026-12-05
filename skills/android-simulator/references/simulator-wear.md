@@ -70,12 +70,17 @@ sets the Health Services values tiles and widgets read. Notifications are drawn 
 as Wear draws them (actions, `WearableExtender`, inline-reply choices), and `notification` {`key`,
 `op`: `tap` / `action` / `reply` / `dismiss` / `snooze`} acts on one; `notifications` without
 `op` also says when a watch would hide one (`hiddenBecause`: a blocked channel,
-`POST_NOTIFICATIONS` denied). `ongoing` lists and taps `androidx.wear.ongoing` activities. System
+`POST_NOTIFICATIONS` denied — media session players are shown without it, matching Android 13's
+exemption). `ongoing` lists and taps `androidx.wear.ongoing` activities. System
 views carry `sim:id/…` resource ids (`tile`, `notification_card`, `launcher_item`, …), so `find`
 and `tap` reach them too.
 
 Limits: `TileUpdateRequester` is not wired (use `tiles {op:"refresh"}`). A widget is drawn as
 its container, at the provider's `preferredType` (small or large), with no card around it.
+
+For Google Play Wear OS store screenshots (WO-G5: 454×454 1:1 square circular crop on solid
+`#000000` black, 24-bit no-alpha PNG, no bezel or captions), use `android-simulator store`: see
+[simulator-store-screenshots.md](./simulator-store-screenshots.md).
 
 ### Watch faces and complications
 
@@ -97,8 +102,8 @@ dwf-runtime pull --from-adb` from a Wear emulator), else compiled to Remote Comp
   `complication` / `uncomplication` (a data source in this APK, or one `--install`ed beside it;
   without `component`, an inline fake with `type`, `text`, `title`, `value`, `min`, `max`), `tap`,
   `theme`, and `push` / `pushed` / `removePush` for Watch Face Push.
-- `clock`, `health`, `weather` and `accel` drive what a face shows (time, steps and heart rate,
-  `[WEATHER.*]`, tilt).
+- `clock` (which from v0.31.0 works on every form factor, including `set` and `advance`), `health`,
+  `weather` and `accel` drive what a face shows (time, steps and heart rate, `[WEATHER.*]`, tilt).
 - A `ComplicationDataSourceUpdateRequester` push (the `wear-complications` plugin, API 34+) has the
   face ask the source again; `{"cmd":"wearComplications"}` lists the active slots and what each app
   pushed. Only sources in the watch's own process count as active.
