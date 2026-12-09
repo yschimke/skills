@@ -39,7 +39,7 @@ curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/instal
 
 (installs the `compose-render` CLI, the five default skills, and the `android-simulator` CLI from
 [its own installer](https://github.com/yschimke/android-simulator#install) when it is missing;
-`--no-simulator-cli` skips that). With `npx`, install that CLI yourself; the `android-simulator` skill gives the command:
+`--no-simulator-cli` skips that). Or, with Node (then install the `android-simulator` CLI yourself; its skill gives the command):
 
 ```sh
 npx skills add yschimke/skills --global --yes --skill compose-preview --skill compose-ui-builder --skill compose-catalog --skill compose-design-review --skill android-simulator
