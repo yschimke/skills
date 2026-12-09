@@ -37,8 +37,9 @@ Any other agent (Gemini CLI, Copilot, …), or no plugin system (Cursor and Open
 curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
 ```
 
-(installs the `compose-render` CLI and the five default skills; the `android-simulator` CLI is
-[its own install](https://github.com/yschimke/android-simulator#install)). Or, with Node:
+(installs the `compose-render` CLI, the five default skills, and the `android-simulator` CLI from
+[its own installer](https://github.com/yschimke/android-simulator#install) when it is missing;
+`--no-simulator-cli` skips that). With `npx`, the simulator's setup skill installs it on first use:
 
 ```sh
 npx skills add yschimke/skills --global --yes --skill compose-preview --skill compose-ui-builder --skill compose-catalog --skill compose-design-review --skill android-simulator
