@@ -113,7 +113,12 @@ Limits:
 - **`--pair` / `--pair-module`**: with `--pair <wear.apk>`, `reload` and `--live` are the phone's;
   with `--project <dir> --module :androidApp --pair-module :wearApp`, both APKs are built in one
   Gradle run and `reload` with `"device":"watch"` reloads the watch app too.
-- `--project` cannot be combined with `--adb`.
+- **`--project` with `--adb`**: releases after v0.39.0 build the project and install it on the
+  virtual adb device once, as Android Studio's Run does, then wait for the install before
+  `ready`. There is no `reload`, `--live` or `--standby` on that path: to ship an edit, rebuild
+  and install the APK again (`simulator_adb {"args":["install","<apk>"]}`; a second install
+  replaces the first).
+  v0.39.0 and earlier refuse `--project` with `--adb` outright; check `android-simulator --help`.
 
 ## Restart and update
 
@@ -202,5 +207,6 @@ replacing APKs, Android Studio's Wear tile and widget launches, adb's own text o
 `adb shell` lines.
 
 Limits: one app at a time (a second install replaces the first), the base APK of a split install
-only, no `--pair`, second display or `--project`, no debugging (`jdwp`), no `adb reverse` /
-`forward`, and no watch faces or complications. Android Studio itself is untested upstream.
+only, no `--pair` or second display, `--project` only after v0.39.0 (built and installed once), no
+debugging (`jdwp`), no `adb reverse` / `forward`, and no watch faces or complications. Android
+Studio itself is untested upstream.
