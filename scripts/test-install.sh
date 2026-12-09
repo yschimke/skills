@@ -467,6 +467,42 @@ check "host linking links the installed skills for each host" \
   "compose-preview compose-ui-builder|compose-preview compose-ui-builder" \
   "$(ls "$LH/home/.claude/skills" | paste -sd' ' -)|$(ls "$LH/home/.codex/skills" | paste -sd' ' -)"
 
+# ---- install_simulator_cli -------------------------------------------------
+# Installing the android-simulator skill installs its command, once; the opt-out,
+# --cli-only, a skill set without it and a failed download install nothing and
+# never fail the run. curl is a stub serving a script that creates the command.
+SIM="$WORK/sim"
+sim() { # sim <home> [VAR=value...] -> exit code; curl calls logged in <home>/curl.log
+  local home="$1"; shift
+  mkdir -p "$home"
+  (
+    export HOME="$home"
+    BIN_DIR="$home/.local/bin" SKILL_DIR="$home/skills/compose-preview" ALL_SKILLS=0 \
+      SKILLS_REQUESTED= CLI_ONLY=0 SIMULATOR_CLI=1 SIMULATOR_INSTALL_URL=https://example.invalid/install.sh
+    for kv in "$@"; do eval "$kv"; done
+    curl() {
+      echo "$*" >>"$HOME/curl.log"
+      [[ -n "${CURL_FAIL:-}" ]] && return 22
+      echo 'mkdir -p "$HOME/.local/bin" && printf "#!/bin/sh\n" >"$HOME/.local/bin/android-simulator" && chmod +x "$HOME/.local/bin/android-simulator"'
+    }
+    command() { [[ "$1 $2" == "-v android-simulator" ]] && return 1; builtin command "$@"; }
+    install_simulator_cli 2>/dev/null
+  )
+}
+sim "$SIM/a"; rc=$?
+check "the default skill set installs the android-simulator command" \
+  "0 yes" "$rc $([[ -x "$SIM/a/.local/bin/android-simulator" ]] && echo yes || echo no)"
+sim "$SIM/a"
+check "and only once" "1" "$(wc -l <"$SIM/a/curl.log" | tr -d ' ')"
+for case in "SIMULATOR_CLI=0" "CLI_ONLY=1" "DEFAULT_COMPANION_SKILLS=(compose-ui-builder)"; do
+  home="$SIM/skip-${case%%=*}"
+  sim "$home" "$case"
+  check "$case installs no android-simulator command" "no" "$([[ -e "$home/curl.log" ]] && echo yes || echo no)"
+done
+sim "$SIM/fail" "CURL_FAIL=1"; rc=$?
+check "a failed android-simulator download only warns" \
+  "0 no" "$rc $([[ -e "$SIM/fail/.local/bin/android-simulator" ]] && echo yes || echo no)"
+
 # ---- no agent configuration ----------------------------------------------
 # The installer stays host-neutral: it never writes an agent env file.
 check "install.sh writes no agent env file" "" \

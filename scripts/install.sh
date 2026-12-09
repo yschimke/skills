@@ -66,6 +66,9 @@
 #                                              # COMPOSE_PREVIEW_HOME=DIR)
 #   scripts/install.sh --no-modify-path        # don't add ~/.local/bin to shell
 #                                              # startup files (also MODIFY_PATH=0)
+#   scripts/install.sh --no-simulator-cli      # don't install the android-simulator
+#                                              # command the android-simulator skill
+#                                              # drives (also SIMULATOR_CLI=0)
 #   scripts/install.sh --android-sdk           # also install the Android SDK
 #                                              # (cmdline-tools + platforms;android-36
 #                                              # + platform-tools + build-tools;36.0.0,
@@ -173,6 +176,9 @@ ANDROID_HOME_INPUT="${ANDROID_HOME:-}"
 CLI_ONLY="${CLI_ONLY:-0}"
 WITH_SKILLS="${WITH_SKILLS:-0}"
 MODIFY_PATH="${MODIFY_PATH:-1}"
+SIMULATOR_CLI="${SIMULATOR_CLI:-1}"
+# The android-simulator command, from its own repository's installer.
+SIMULATOR_INSTALL_URL="${SIMULATOR_INSTALL_URL:-https://raw.githubusercontent.com/yschimke/android-simulator/main/scripts/install.sh}"
 
 # Flags in any order, then an optional positional VERSION. Unknown flags are an
 # error so typos aren't swallowed. --yes/--upgrade are accepted and ignored for
@@ -188,6 +194,7 @@ while [[ $# -gt 0 ]]; do
     --cli-home=*) COMPOSE_PREVIEW_HOME="${1#*=}"; shift ;;
     --with-skills) WITH_SKILLS=1; shift ;;
     --no-modify-path) MODIFY_PATH=0; shift ;;
+    --no-simulator-cli) SIMULATOR_CLI=0; shift ;;
     --all-skills) ALL_SKILLS=1; shift ;;
     --skills)
       [[ $# -ge 2 ]] || { echo "error: $1 requires a value" >&2; exit 1; }
@@ -1240,6 +1247,32 @@ repair_mcp_host_entries() {
     || log "warning: 'compose-preview mcp repair' failed; run it by hand"
 }
 
+# ---- android-simulator command --------------------------------------------
+#
+# The android-simulator skill drives the `android-simulator` command, which
+# ships from its own repository. Installing the skill installs the command too,
+# unless it is already there, --no-simulator-cli was passed, or this run skips
+# skill content (--cli-only). A failure only warns: the compose-preview install
+# it rides along with has already succeeded.
+
+install_simulator_cli() {
+  [[ "$SIMULATOR_CLI" != 0 && "$CLI_ONLY" != 1 ]] || return 0
+  skill_in_list android-simulator "$(wanted_companion_skills | paste -sd' ' -)" || return 0
+  if command -v android-simulator >/dev/null 2>&1 \
+    || [[ -x "$BIN_DIR/android-simulator" || -x "$HOME/.local/bin/android-simulator" ]]; then
+    log "android-simulator already installed; update it with 'android-simulator self-update'"
+    return 0
+  fi
+  log "installing the android-simulator command (--no-simulator-cli skips this)"
+  if ! curl -fsSL "$SIMULATOR_INSTALL_URL" | bash; then
+    log "warning: could not install android-simulator; run: curl -fsSL $SIMULATOR_INSTALL_URL | bash"
+    return 0
+  fi
+  command -v java >/dev/null 2>&1 \
+    || log "warning: android-simulator needs Java 21 to run; install a JDK 21 or later"
+  return 0
+}
+
 # ---- compose-render launcher ----------------------------------------------
 #
 # Releases from 2.105.0 ship bin/compose-render, the CLI's name going forward,
@@ -1279,6 +1312,7 @@ if [[ "$INSTALLED_VERSION" == "$VERSION" && -x "$LAUNCHER" ]]; then
   repair_mcp_host_entries
   ensure_bin_on_path
   update_skills_via_npx
+  install_simulator_cli
   exit 0
 fi
 
@@ -1392,6 +1426,7 @@ ensure_bin_on_path
 update_skills_via_npx
 
 [[ "$CLI_ONLY" == 1 ]] || link_skills_for_detected_hosts
+install_simulator_cli
 
 log "installed compose-preview $VERSION"
 [[ "$CLI_ONLY" == 1 ]] || log "skill bundle: $SKILL_DIR"
