@@ -28,6 +28,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v5.0.2
+        id: release-please
+        # A release PR merged while this runs leaves a duplicate PR and a failure;
+        # the guard below closes the one and passes the other.
+        continue-on-error: true
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - uses: yschimke/renovate-config/.github/actions/release-please-guard@main # zizmor: ignore[unpinned-uses]
+        if: ${{ !cancelled() }}
+        with:
+          outcome: ${{ steps.release-please.outcome }}
