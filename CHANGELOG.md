@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/yschimke/skills/compare/v0.2.0...v0.2.1) (2026-12-12)
+
+
+### Features
+
+* install.sh installs the android-simulator command with its skill ([#194](https://github.com/yschimke/skills/issues/194)) ([3ad560e](https://github.com/yschimke/skills/commit/3ad560e6391661016bac7b2d2cc4f87e0c5e66ba))
+
 ## [0.2.0](https://github.com/yschimke/skills/compare/v0.1.13...v0.2.0) (2026-11-30)
 
 
