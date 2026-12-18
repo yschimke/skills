@@ -27,7 +27,7 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@v5.0.3
+      - uses: googleapis/release-please-action@v5.0.4
         id: release-please
         # A release PR merged while this runs leaves a duplicate PR and a failure;
         # the guard below closes the one and passes the other.
