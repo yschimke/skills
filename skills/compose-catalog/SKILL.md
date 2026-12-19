@@ -26,7 +26,9 @@ ask for one.
 
 Every catalog read needs an access grant. If a call answers `authorization_required`, use
 `request_access`, show the person the link **and** the code verbatim, then `poll_access`
-([catalog-mcp.md § Getting in](./references/catalog-mcp.md#getting-in-without-leaving-mcp)). Never
+([catalog-mcp.md § Getting in](./references/catalog-mcp.md#getting-in-without-leaving-mcp)). UI
+Builder (`ui_builder_*`) reads need the `ui-builder-read` capability, not a scope: name every
+capability the task needs in that one request (see the `compose-ui-builder` skill). Never
 ask for the server's own `--token`. A connection failure before any server response is a setup
 problem, not an expired grant: report it and don't clone the catalog or start a local build.
 

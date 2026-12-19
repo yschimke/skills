@@ -163,17 +163,26 @@ The `ui_builder_*` tools are gated on **capabilities** — `ui-builder-read`,
 ([server-access.md](../compose-catalog/references/server-access.md),
 [catalog-mcp.md](../compose-catalog/references/catalog-mcp.md)), plus:
 
-- **Ask for all three capabilities at once**, and `preview` scope, which costs
-  nothing.
+- **Ask for every capability the task needs in one request**: `ui-builder-read`
+  to read, `ui-builder-write` to edit, `ui-builder-export` to export or render
+  natively, plus `images` only to upload an image (a before/after for a pull
+  request) where the server offers it. Add `preview` scope, which costs nothing.
 - **Ask for enough time once**: `ttlSeconds: 14400` when the task includes
   reference comparison or live feedback.
 - **Pass the token as each tool's `token` argument**; a token approved
   mid-session cannot become a header.
-- **Make the approve link one click**: the `userCode` on one line, the bare
-  `approveUrl` on its own line below it.
-- **Collect approval in the background**: call `poll_access` every
-  `pollIntervalSeconds` until approved, denied, expired or unknown. Never spin,
-  and never make the person come back and say “done”.
+- **Make the approval impossible to miss**: with URL elicitation, call
+  `poll_access` with `urlMode: true` and let the client open the dialog;
+  otherwise print the `approveUrl` and the `userCode` each alone on its own
+  line, before any other prose.
+- **Collect approval in the background**: `poll_access` holds the call open
+  until the person decides; call it again on `pending` until approved, denied
+  or expired. Never make the person come back and say “done”.
+- **Read a refusal before acting on it.** A missing capability means
+  `request_access` again naming it with the ones you hold. `actor may not read
+  design <id>` is the design's own sharing, which no new grant changes: check
+  `ui_builder_design_access` or ask its owner, and check which account approved
+  your grant (the grant acts as that account).
 
 Grants live in memory: a redeploy drops yours mid-task. Ask again the same way.
 The full flow is in [access-and-editing.md § Getting in](references/access-and-editing.md#getting-in).
