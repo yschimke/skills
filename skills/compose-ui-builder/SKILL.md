@@ -55,15 +55,22 @@ These rules apply before the creation and editing recipes below:
    does not advertise it, inspect PNG/SVG or native output, label it as not the
    editor viewport, give the browser URL, and never infer selection, overlays,
    or comment pins from JSON or an export.
-5. **Close temporary copies.** A local copy may be used for a compile check or
+5. **Confirm the person sees the revision you wrote.** Your `committedRevision`
+   is only what the endpoint you called holds. Read the design back the way the
+   editor does (`GET /api/ui-builder/v1/designs/<id>` on the design's home, with
+   your token), or ask the person which revision their editor shows. If it is
+   older than yours, stop editing: your writes are reaching a different copy of
+   the design than the editor, and anything a person approves there lacks them.
+   Report the mismatch instead of repeating the edit.
+6. **Close temporary copies.** A local copy may be used for a compile check or
    offline experiment only. Announce its path and purpose, keep its recorded
    home pointing at the canonical design, and save the result back to that home
    or discard the copy before finishing. Moving a design between server and
    repo homes requires explicit approval.
 
 Before finishing, run `ui_builder_check_design`, look at the final editor view
-and the device grid, and check for unread or unacknowledged comments at the
-design's home. Hand back the link, the revision and whether a person has
+and the device grid, confirm the editor shows your last revision (rule 5), and
+check for unread or unacknowledged comments at the design's home. Hand back the link, the revision and whether a person has
 approved it ([Approval and handoff to code](references/collaboration.md#approval-and-handoff-to-code)).
 Report any capability that prevented one of those checks.
 

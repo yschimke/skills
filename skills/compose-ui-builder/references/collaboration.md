@@ -101,6 +101,15 @@ A design is done when a person approves a revision, not when you stop editing.
 The record lives beside the design, so the coding agent can pick it up later
 without the chat.
 
+- **Name the revision you are asking about, and check what the editor shows.**
+  An approval belongs to one revision, so a verdict on an older revision only
+  means your newer one still needs review: ask for it. A different question is
+  which revision the person's editor has *loaded*. If the editor's design (its
+  review section, or the design read back as in the skill's rule 5) is older
+  than your last `committedRevision`, it is reading a different copy of the
+  design than your tool calls wrote. Then do not ask again or repeat the edit:
+  tell them which revision each side shows and find out why (the
+  [gotcha](gotchas.md#gotchas) on revisions that disagree).
 - **Wait for approval instead of asking again.** Tell the person the link and
   revision, then `ui_builder_await_decision` with `designId`, that `revision`
   and the `afterSequence` you last saw (0 the first time). Without `revision`
