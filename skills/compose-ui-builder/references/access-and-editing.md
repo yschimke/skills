@@ -8,46 +8,68 @@ version of the first two sections.
 The `ui_builder_*` tools are gated on **capabilities** — `ui-builder-read`,
 `ui-builder-write`, `ui-builder-export` — which are *not* implied by the
 `preview` / `live` / `playground` scope ladder the catalog tools use. Asking for
-`live` gets you nothing here. Ask for the three capabilities by name (and
-`preview` scope, which costs nothing and lets you look at rendered catalogs).
+`live` gets you nothing here. Ask for the capabilities by name (and `preview`
+scope, which costs nothing and lets you look at rendered catalogs):
+
+| Capability | Needed to |
+| --- | --- |
+| `ui-builder-read` | list, read, view and compare designs |
+| `ui-builder-write` | create, apply, branch, comment, share |
+| `ui-builder-export` | export Kotlin, render natively |
+| `images` | upload an image, such as a before/after for a pull request; only where the server offers it |
 
 A call without them fails with the flow spelled out:
 
 > this tool needs a UI-builder read grant; none was presented. Call
 > request_access with capability 'ui-builder-read' …
 
+**Read a refusal before acting on it**, because two different checks refuse:
+
+- **The grant lacks the tool's capability** (no grant, or one without the
+  capability the refusal names). Call `request_access` again naming that
+  capability alongside the ones you already hold, rather than retrying the call.
+- **`actor may not read design <id>`** (or `write`, …) is the design's own
+  sharing, checked whatever capabilities the grant holds, so a new grant does not
+  help. Check who it is shared with (`ui_builder_design_access`, or ask its owner
+  to share it) and which identity approved your grant: a grant approved by
+  another account acts as that account.
+
 The handshake is the ordinary agent-grant one — see
 [server-access.md](../../compose-catalog/references/server-access.md) and
 [catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md) in the
 **compose-preview** skill; all of it applies. Two things specific to here:
 
-- **Ask for all three capabilities at once.** Discovering `ui-builder-write` one
-  `403` at a time costs a human round trip each time, and an approver can only
-  grant what the server's own ceiling allows anyway.
+- **Ask for every capability the task needs in one request.** Discovering
+  `ui-builder-write` one refusal at a time costs a human round trip each time,
+  and an approver can only grant what the server's own ceiling allows anyway.
 - **Ask for enough time once.** An iterative authoring and review session often
   outlives the one-hour default. Request `ttlSeconds: 14400` (four hours) when
   the task includes reference comparison or live feedback, while keeping the
-  grant limited to these three capabilities. The approver may shorten it. Do
-  not ask for a longer grant merely to compensate for polling or idle waiting.
+  grant limited to the capabilities the task needs. The approver may shorten
+  it. Do not ask for a longer grant merely to compensate for polling or idle
+  waiting.
 - **Pass the token as each tool's `token` argument.** An MCP client fixes its
   headers when it connects, so a token approved mid-session cannot become a
   header. Every gated tool takes `token` for exactly this reason.
-- **Make the approve link one click.** Put the `approveUrl` on a line of its
-  own, as a bare URL (and as a link card where the host can show one), with the
-  `userCode` on the line above — never only inside a sentence, where a person has to
-  ask for it again:
+- **Make the approval impossible to miss.** When the client supports URL
+  elicitation, call `poll_access` with `urlMode: true` and let the client open
+  the browser dialog instead of pasting anything. Otherwise print the
+  `approveUrl` (exactly as returned, as a bare URL) and the `userCode` each
+  **alone on its own line**, before any other prose — never only inside a
+  sentence, where a person has to ask for it again — and ask the person to check
+  that the code on the page matches:
 
   ```
-  Approve access (code <userCode>):
   https://<host>/agent-access/<request-id>
+  <userCode>
   ```
 - **Collect approval in the background.** Immediately after `request_access`,
   relay its exact `approveUrl` and `userCode`, then start a bounded background
   task that calls `poll_access` with the returned request id and device secret.
-  `poll_access` is interval polling rather than a server-held long poll, so
-  obey `pollIntervalSeconds` and stop on approved, denied, expired or unknown;
-  never spin. The collector should hand the token back to the active task
-  without printing it and wake the edit automatically. Do not make the person
+  `poll_access` holds the call open until the person decides (`waitSeconds`,
+  up to 30) and answers `pending` when the wait runs out; call it again then,
+  and stop on approved, denied, expired or unknown. Never spin. The collector
+  should hand the token back to the active task without printing it and wake the edit automatically. Do not make the person
   return and say “done” merely to trigger the first poll. If the runtime cannot
   delegate background work, keep the current turn open and poll at the stated
   interval while doing any useful ungated or already-authorized preparation.
