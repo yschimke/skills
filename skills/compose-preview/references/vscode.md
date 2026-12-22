@@ -47,4 +47,4 @@ Two gotchas worth knowing:
 For the protocol-level agent flow see
 [`references/mcp.md`](./mcp.md). For PR review with two worktrees attached as
 two workspaces see
-[`compose-preview-review/references/mcp-review.md`](../../compose-preview-review/references/mcp-review.md).
+[`compose-preview-review/references/mcp-review.md`](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/references/mcp-review.md).

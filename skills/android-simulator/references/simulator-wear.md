@@ -24,7 +24,7 @@ and `controls`; up to v0.25.0 use `android-simulator cmd` if your host refuses t
 
 | You want to check | Use |
 | --- | --- |
-| a screen of the app | a [wear-ui.md](../../compose-preview/references/wear-ui.md) preview render (cheaper) |
+| a screen of the app | a [compose-preview/references/wear-ui.md](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/wear-ui.md) preview render (cheaper) |
 | navigation, the crown, the whole app | `launch wear.apk --control stdio`, `rotary` |
 | tiles, Wear Widgets, notifications, ongoing activities | the app's widgets are added by default; `--launcher` / `--tile <service>` |
 | the app's watch face or a Watch Face Format face, complications | `--watchface <apk>`, `watchface` {op} ([below](#watch-faces-and-complications)) |

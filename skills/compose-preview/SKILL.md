@@ -18,7 +18,7 @@ accessibility, and **android-simulator** to run a whole app.
 
 For a request to render or show a preview, follow the short loop below. A
 requested guidelines review belongs to the compose-design-review skill
-([its checklist](../compose-design-review/references/design-guidelines.md)). If
+([compose-design-review/references/design-guidelines.md](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/design-guidelines.md)). If
 tools are unavailable, report blocked evidence and follow the integration's
 setup guidance.
 
@@ -61,7 +61,7 @@ fails.
 library component (Material 3, Wear M3 `EdgeButton`, …) rather than one of
 their own previews, follow the compose-catalog skill: the hosted catalog's
 published snapshot, not a new preview file in their project
-([catalog-mcp.md](../compose-catalog/references/catalog-mcp.md#resourcesread-before-catalog_render_preview)).
+([compose-catalog/references/catalog-mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md#resourcesread-before-catalog_render_preview)).
 
 **Sweeps use hashes.** For more than one render (variants, devices, font
 scales, locales, a before/after check), pass `observe=hash` or use
@@ -71,8 +71,8 @@ or that you must judge by eye: one `render_preview` per such cell (its
 `overrides` or `uri`, `inline=false`) and one read of its `pngPath`.
 
 **Design guidelines and accessibility reviews** follow the compose-design-review
-skill ([design-guidelines.md](../compose-design-review/references/design-guidelines.md),
-[a11y.md](../compose-design-review/references/a11y.md)), which also covers
+skill ([compose-design-review/references/design-guidelines.md](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/design-guidelines.md),
+[compose-design-review/references/a11y.md](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/a11y.md)), which also covers
 handing multi-render reviews to a `design-reviewer` subagent. For a routine hash
 sweep here, keep `contactSheet: false`, and never claim visual coverage from
 hashes alone.
@@ -97,7 +97,7 @@ render with its error.
 **Running the whole app, not one composable?** Navigation, deep links, runtime
 permissions, folds, networks, Wear tiles and phone sync, live reload or the
 app's androidTest suite belong to the android-simulator skill
-([simulator.md](../android-simulator/references/simulator.md)): Robolectric's
+([android-simulator/references/simulator.md](https://github.com/yschimke/skills/blob/main/skills/android-simulator/references/simulator.md)): Robolectric's
 simulator, no emulator or device. A `@Preview` render stays the cheaper check
 for a single screen.
 
@@ -129,7 +129,7 @@ verifies:
   error blocks. Don't restore old screenshots or tune the UI to match them.
 - **Mind the catalog version.** A hosted catalog renders one fixed library
   version, which may differ from the project's `libs.versions.toml`. See
-  [catalog-mcp.md § Choosing a component](../compose-catalog/references/catalog-mcp.md#choosing-a-component-with-a-platform-skill).
+  [compose-catalog/references/catalog-mcp.md § Choosing a component](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md#choosing-a-component-with-a-platform-skill).
 
 **Migration workflow.** Before editing, `find_previews_for_file` for each file
 and record a baseline with `render_preview observe=hash`. Make the platform
@@ -163,13 +163,13 @@ Read only what the task needs.
 | VS Code extension (humans) | [vscode.md](./references/vscode.md) |
 
 Moved to their own skills: the simulator references to
-[android-simulator](../android-simulator/SKILL.md), design guidelines and
-accessibility to [compose-design-review](../compose-design-review/SKILL.md),
+[android-simulator](https://github.com/yschimke/skills/blob/main/skills/android-simulator/SKILL.md), design guidelines and
+accessibility to [compose-design-review](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/SKILL.md),
 and the hosted catalog and server access to
-[compose-catalog](../compose-catalog/SKILL.md).
+[compose-catalog](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/SKILL.md).
 
-CI and PR review are the opt-in [compose-preview-ci](../compose-preview-ci/SKILL.md)
-and [compose-preview-review](../compose-preview-review/SKILL.md) skills;
+CI and PR review are the opt-in [compose-preview-ci](https://github.com/yschimke/skills/blob/main/skills/compose-preview-ci/SKILL.md)
+and [compose-preview-review](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/SKILL.md) skills;
 [setup.md § Which skills](./references/setup.md#which-skills) adds them.
 
 ## Offer the next step
@@ -183,5 +183,5 @@ ignored.
 | A PR that changes UI, and the repo has no preview CI | "I can set up CI that posts before/after renders on PRs." Needs the review skills: `scripts/install.sh --skills compose-preview-review,compose-preview-ci`, or `/plugin install compose-review@compose-agent-plugins`. |
 | Reviewing a UI PR | "I can render base and head and diff them for this review." Same review skills as above. |
 | They want to browse every preview themselves | "`compose-render browse` or the [VS Code extension](./references/vscode.md) shows them all." |
-| They need navigation or a running app | "I can run the whole app without an emulator." The android-simulator skill ([simulator.md](../android-simulator/references/simulator.md)). |
+| They need navigation or a running app | "I can run the whole app without an emulator." The android-simulator skill ([android-simulator/references/simulator.md](https://github.com/yschimke/skills/blob/main/skills/android-simulator/references/simulator.md)). |
 | They want to design a new screen rather than edit code | "The UI Builder can design it with you first: <https://ui.coo.ee/start>." |

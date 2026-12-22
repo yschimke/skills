@@ -228,7 +228,7 @@ surfaces:
 ### 6. Optional: integrate with `apply` CI in `comment` mode (rare)
 
 A small number of repos wire up the unified `apply` GitHub Action
-(see the [compose-preview-ci skill](../../compose-preview-ci/SKILL.md)). On pull requests it runs in
+(see the [compose-preview-ci skill](https://github.com/yschimke/skills/blob/main/skills/compose-preview-ci/SKILL.md)). On pull requests it runs in
 `comment` mode and posts a sticky comment keyed by
 `<!-- preview-diff -->` with before/after images hosted on a shared
 `compose-preview/pr` branch, pinned to commit SHAs so they survive

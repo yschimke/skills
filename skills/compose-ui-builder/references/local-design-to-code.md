@@ -59,7 +59,7 @@ and evidence.
    do not overwrite the app's implementation wholesale. Keep the design path
    and revision/hash in the implementation handoff or linked PR.
 7. Render the affected application previews with the canonical
-   [compose-preview workflow](../../compose-preview/SKILL.md). Inspect them
+   [compose-preview workflow](https://github.com/yschimke/skills/blob/main/skills/compose-preview/SKILL.md). Inspect them
    against the design and references, run relevant checks, and report remaining
    differences. A generated Kotlin file alone does not finish implementation.
 

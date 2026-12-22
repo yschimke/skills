@@ -79,6 +79,18 @@ where it actually is rather than where the code is.)
 - Supporting files (design notes, scripts) sit alongside `SKILL.md` in
   the skill dir.
 
+## Links between skills
+
+Each skill must work when it is the only one installed: plugins and
+`install.sh` ship different subsets.
+
+- Within a skill, link with relative paths (`./references/mcp.md`).
+- To another skill, never use a relative path such as
+  `../compose-preview/SKILL.md`. Link to
+  `https://github.com/yschimke/skills/blob/main/skills/<skill>/<path>` and put
+  the skill's name in the link text, normally as `<skill>/<path>`, so an agent
+  that has that skill can open its local copy instead.
+
 ## Harness plugins
 
 Harness plugins live in

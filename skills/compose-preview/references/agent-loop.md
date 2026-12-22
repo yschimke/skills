@@ -265,6 +265,6 @@ budget goes. A failed render short-circuits to its typed `kind` + fix hint
   captures, scrolling.
 - [data-products.md](./data-products.md) — structured per-render data
   (a11y findings, layout tree, recomposition heat-map) alongside the PNG.
-- [compose-preview-review](../../compose-preview-review/SKILL.md) — using
+- [compose-preview-review](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/SKILL.md) — using
   base+head renders for PR review (the diff workflow `diff_semantics`
   complements).
