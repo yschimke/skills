@@ -82,8 +82,8 @@ Then open the pictures and look:
 - `view0-…-1.png`, `-2.png` show every section open. Look for cut-off names, empty cards and repeated values.
 - `report.json` names, for each card, what drew it, whether it is on the first screen and what it lacks.
 
-Change the draft and draw it again; the states don't need to be read again. Try `--dark`,
-`--font-scale 1.3`, and `--width 840` for a tablet.
+Change the draft and draw it again; the states don't need to be read again. Try `--height 1500` to
+see more on one page, `--dark`, `--font-scale 1.3`, and `--width 840` for a tablet.
 
 On first use the script fetches the harc desktop app (about 150 MB, Linux x64) and checks its checksum. Elsewhere, install
 [a desktop release](https://github.com/yschimke/homeassistant-remotecompose/releases) and the script finds it, or set
@@ -91,7 +91,8 @@ On first use the script fetches the harc desktop app (about 150 MB, Linux x64) a
 the command: build the app from source, or go on with `get_draft_render` below and say you haven't seen the draft
 drawn by the app.
 
-It doesn't draw camera pictures, forecast days or private `user:` designs. The full list is in
+It doesn't draw camera pictures or forecast days. A private `user:` design shows as the app's own card, at that
+card's height, unless you give its compiled file with `--design user:<id>=design.rc`. The full list is in
 [harc's Dashboard previews](https://github.com/yschimke/homeassistant-remotecompose/blob/main/docs/dashboard-preview.md).
 Tell the person about those that matter for their dashboard.
 
@@ -113,6 +114,6 @@ The exact protocol, including invite codes and card designs, is in harc's own
 
 The preview covers the app's dashboard screen, not Home Screen widgets or a tap's effect. For those harc has a second tool,
 `scripts/session-capture.py`: it records a session in the phone app (documents, images, states and taps) and replays it
-on a computer with a card, a state or a tap changed. A replayed tap is listed, never sent. It is in
-[pull request 2043](https://github.com/yschimke/homeassistant-remotecompose/pull/2043) until that merges.
+on a computer with a card, a state or a tap changed. A replayed tap is listed, never sent. See
+[Session capture](https://github.com/yschimke/homeassistant-remotecompose/blob/main/docs/testing/session-capture.md).
 Recording a real home is no leave to press its buttons.
