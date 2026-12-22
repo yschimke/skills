@@ -74,6 +74,7 @@ the CLIs you need:
 | [`compose-ui-builder`](skills/compose-ui-builder/SKILL.md) | Design a screen or Wear widget in the UI Builder over MCP and turn it into Compose code. | Default |
 | [`compose-preview-review`](skills/compose-preview-review/SKILL.md) | Review a pull request that changes Compose UI by rendering base and head and diffing them. | Optional: `install.sh --skills compose-preview-review,compose-preview-ci`, `npx skills add yschimke/skills --skill compose-preview-review`, or `/plugin install compose-review@compose-agent-plugins` |
 | [`compose-preview-ci`](skills/compose-preview-ci/SKILL.md) | Set up GitHub Actions that post before/after renders on PRs, fork PRs included. | Optional, as above |
+| [`home-assistant-dashboard`](skills/home-assistant-dashboard/SKILL.md) | Improve a Home Assistant dashboard: choose cards, draft, preview at phone size with the home's real states and no phone, and get approval. | Optional: `install.sh --skills home-assistant-dashboard` or `npx skills add yschimke/skills --skill home-assistant-dashboard` |
 
 Audit results from `compose-preview` follow the same chat summary and
 evidence-link convention in every host. App-capable viewers can show measured

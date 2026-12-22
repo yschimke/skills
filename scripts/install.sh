@@ -55,9 +55,10 @@
 #                                              # compose-ui-builder, compose-catalog,
 #                                              # compose-design-review,
 #                                              # android-simulator)
-#   scripts/install.sh --all-skills            # install all seven: the default
-#                                              # set plus compose-preview-review
-#                                              # and compose-preview-ci
+#   scripts/install.sh --all-skills            # install all eight: the default
+#                                              # set plus compose-preview-review,
+#                                              # compose-preview-ci and
+#                                              # home-assistant-dashboard
 #   scripts/install.sh --with-skills           # refresh skill content even when
 #                                              # another tool (npx skills, a
 #                                              # plugin) installed it
@@ -145,6 +146,7 @@ COMPANION_SKILLS=(
   compose-catalog
   compose-design-review
   android-simulator
+  home-assistant-dashboard
 )
 # Installed by default next to compose-preview. The rest are opt-in: each
 # skill's description loads into every agent session, and a long list of
