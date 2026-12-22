@@ -9,7 +9,7 @@ Workflows for reviewing pull requests that touch Compose UI and authoring
 agent-opened PRs that include preview screenshots.
 
 Setting the CI up is a separate job with a separate skill —
-[**compose-preview-ci**](../compose-preview-ci/SKILL.md) owns baselines
+[**compose-preview-ci**](https://github.com/yschimke/skills/blob/main/skills/compose-preview-ci/SKILL.md) owns baselines
 branches, the `apply` action, and the fork-safe two-stage split. This skill
 is about reading what that CI produces (and rendering by hand when it isn't
 there).
@@ -19,7 +19,7 @@ the renderer, CLI, and Gradle plugin. Hosted catalog and UI Builder guidelines
 reviews use its checklist without requiring a local CLI or Gradle checkout.
 For local rendering workflows, check first with
 `compose-render --version`; if it's missing,
-follow its [setup reference](../compose-preview/references/setup.md#install)
+follow [compose-preview/references/setup.md § Install](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/setup.md#install)
 (usually one command: `bash ~/.agents/skills/compose-preview/scripts/compose-preview --version`).
 
 ## Source
@@ -27,7 +27,7 @@ follow its [setup reference](../compose-preview/references/setup.md#install)
 This skill is maintained at
 [github.com/yschimke/skills](https://github.com/yschimke/skills) under
 `skills/compose-preview-review/`. To update, see
-[setup.md § Update](../compose-preview/references/setup.md#update). The CLI, renderer, and
+[compose-preview/references/setup.md § Update](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/setup.md#update). The CLI, renderer, and
 GitHub Actions referenced below ship from
 [github.com/yschimke/compose-ai-tools](https://github.com/yschimke/compose-ai-tools).
 
@@ -43,7 +43,7 @@ Pick the workflow that matches the task:
 | Author an agent-opened PR that touches UI | [references/agent-pr.md § Authoring an Agent PR](./references/agent-pr.md#authoring-an-agent-pr-body-structure) |
 | Triage a flaky or unstable preview (time, randomness, animation, network images) | [references/stability.md](./references/stability.md) |
 | Report, accept, verify, and close a design-parity difference | [references/design-parity-lifecycle.md](./references/design-parity-lifecycle.md) |
-| Wire `compose-preview/main` baselines + PR-comment CI for a project (or migrate from the legacy four-action setup) | [**compose-preview-ci** skill](../compose-preview-ci/SKILL.md) |
+| Wire `compose-preview/main` baselines + PR-comment CI for a project (or migrate from the legacy four-action setup) | [**compose-preview-ci** skill](https://github.com/yschimke/skills/blob/main/skills/compose-preview-ci/SKILL.md) |
 | Render previews on base and head and diff them | [references/agent-pr.md § Render base and head locally](./references/agent-pr.md#1-render-base-and-head-locally) |
 
 ## Quick reference: review a UI PR locally
@@ -100,6 +100,6 @@ Pick the workflow that matches the task:
 
 ## Related
 
-- [**compose-preview** skill](../compose-preview/SKILL.md) — running the
+- [**compose-preview** skill](https://github.com/yschimke/skills/blob/main/skills/compose-preview/SKILL.md) — running the
   renderer itself: CLI, Gradle plugin, `@Preview` design patterns,
   capture modes (animations, scrolling), accessibility checks.

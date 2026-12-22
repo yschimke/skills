@@ -4,7 +4,7 @@ The default PR-review flow in [agent-pr.md](./agent-pr.md#reviewing-a-pr-agent-w
 shells out to the CLI inside two worktrees. That works without any setup, but
 it pays Gradle's cold-config cost twice and gives the agent no way to react to
 edits while the review is open. When the agent is already attached to the
-[MCP server](../../compose-preview/references/mcp.md), prefer the flow below: same
+MCP server ([compose-preview/references/mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/mcp.md)), prefer the flow below: same
 two-worktree shape, but driven over MCP.
 
 ## When this is worth it
@@ -148,9 +148,9 @@ hard-links the object database).
 
 ## See also
 
-- [`compose-preview/references/mcp.md`](../../compose-preview/references/mcp.md) —
+- [`compose-preview/references/mcp.md`](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/mcp.md) —
   setup of the MCP server itself, `compose-render mcp install/serve/doctor`.
 - [`agent-pr.md`](./agent-pr.md) — CLI-driven review, agent-authored PRs,
   comment style, image hosting choices.
-- [**compose-preview-ci** skill](../../compose-preview-ci/SKILL.md) — `compose-preview/main` baselines
+- [**compose-preview-ci** skill](https://github.com/yschimke/skills/blob/main/skills/compose-preview-ci/SKILL.md) — `compose-preview/main` baselines
   branch + PR-comment GitHub Actions for the no-agent path.

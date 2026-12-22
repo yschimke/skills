@@ -35,9 +35,9 @@ A call without them fails with the flow spelled out:
   another account acts as that account.
 
 The handshake is the ordinary agent-grant one — see
-[server-access.md](../../compose-catalog/references/server-access.md) and
-[catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md) in the
-**compose-preview** skill; all of it applies. Two things specific to here:
+[compose-catalog/references/server-access.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/server-access.md) and
+[compose-catalog/references/catalog-mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md) in the
+**compose-catalog** skill; all of it applies. Two things specific to here:
 
 - **Ask for every capability the task needs in one request.** Discovering
   `ui-builder-write` one refusal at a time costs a human round trip each time,

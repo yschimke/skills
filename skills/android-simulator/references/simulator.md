@@ -44,7 +44,7 @@ Reach for `launch` when the question is about the **running app**, not one compo
 navigation between screens, a flow across activities, deep links, services and broadcasts,
 runtime-permission branches as the app really asks for them, foldable postures, a Wear app on a
 round display, or "does this APK start at all". For one composable's look, a `@Preview` render
-([SKILL.md](../../compose-preview/SKILL.md)) is cheaper, deterministic and needs no APK.
+([compose-preview skill](https://github.com/yschimke/skills/blob/main/skills/compose-preview/SKILL.md)) is cheaper, deterministic and needs no APK.
 
 | You want to check | Launch with | Then |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ with `--module`, `--pair-module`, `--variant`, `--live`, `--gradle-arg`
 
 ## Driving it over MCP
 
-The local MCP server (`android-simulator mcp serve`, or `compose-render mcp serve`; see [mcp.md](../../compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
+The local MCP server (`android-simulator mcp serve`, or `compose-render mcp serve`; see [compose-preview/references/mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
 `launch --control stdio` in eleven tools (`simulator_open` and `simulator_watchface_snapshot`
 besides the nine below):
 
@@ -499,7 +499,7 @@ detection, `--qualifiers` the display.
   `ScalingLazyColumn` / `TransformingLazyColumn` scroll on; the scroll animates, so `wait` a second
   before the screenshot. The watch face, tiles, notifications, ambient mode and the Data Layer are
   on [simulator-wear.md](./simulator-wear.md). For single-screen checks,
-  [wear-ui.md](../../compose-preview/references/wear-ui.md) previews are still cheaper.
+  [compose-preview/references/wear-ui.md](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/wear-ui.md) previews are still cheaper.
 - **Glimmer / AI glasses.** The app's projected activity starts instead of its phone launcher.
   Cards answer `tap`; `touchpad` {`gesture`} strokes the glasses' touchpad, so a Glimmer list moves
   its focus on `swipe_forward` / `swipe_backward` and clicks on `tap`. Launched as a phone

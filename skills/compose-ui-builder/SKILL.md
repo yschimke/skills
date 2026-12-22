@@ -23,7 +23,7 @@ The server ships from
 people start at <https://ui.coo.ee/start> (longer guide:
 [`docs/UI_BUILDER_GETTING_STARTED.md`](https://github.com/yschimke/compose-preview-server/blob/main/docs/UI_BUILDER_GETTING_STARTED.md)).
 The public host's MCP endpoint is `https://preview.coo.ee/mcp`: configure only
-that URL ([mcp.md § Which MCP server](../compose-preview/references/mcp.md#which-mcp-server)).
+that URL ([compose-preview/references/mcp.md § Which MCP server](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/mcp.md#which-mcp-server)).
 
 ## Firm collaboration contract
 
@@ -78,8 +78,8 @@ Report any capability that prevented one of those checks.
 
 The MCP Apps viewer, prompts and elicitation depend on the host as much as on
 the server. Discover them from `tools/list` and the client's capabilities, and
-use the text fallbacks in the
-[catalog MCP reference](../compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks)
+use the text fallbacks in
+[compose-catalog/references/catalog-mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks)
 when they are absent.
 
 ## Core creation loop
@@ -160,8 +160,8 @@ Before creating or editing anything, orient yourself:
 The `ui_builder_*` tools are gated on **capabilities** — `ui-builder-read`,
 `ui-builder-write`, `ui-builder-export` — *not* implied by the
 `preview` / `live` / `playground` scope ladder. The handshake is the ordinary agent-grant one
-([server-access.md](../compose-catalog/references/server-access.md),
-[catalog-mcp.md](../compose-catalog/references/catalog-mcp.md)), plus:
+([compose-catalog/references/server-access.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/server-access.md),
+[compose-catalog/references/catalog-mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md)), plus:
 
 - **Ask for every capability the task needs in one request**: `ui-builder-read`
   to read, `ui-builder-write` to edit, `ui-builder-export` to export or render

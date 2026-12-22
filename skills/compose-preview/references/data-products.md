@@ -43,7 +43,7 @@ how much confidence it supports.
 - Treat unavailable products as review context, not proof that the UI is
   correct.
 - Use
-  [`compose-preview-review/references/agent-audits.md`](../../compose-preview-review/references/agent-audits.md)
+  [`compose-preview-review/references/agent-audits.md`](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/references/agent-audits.md)
   for focused app-review checklists.
 
 ## Enabling a kind
@@ -61,7 +61,7 @@ composePreview {
 
 That switches on `a11y/atf` (findings) and `a11y/hierarchy` (semantic
 tree). Other kinds will gain their own toggles as they ship — see
-[a11y.md](../../compose-design-review/references/a11y.md) for the a11y-specific knobs.
+[compose-design-review/references/a11y.md](https://github.com/yschimke/skills/blob/main/skills/compose-design-review/references/a11y.md) for the a11y-specific knobs.
 
 A daemon advertises only the kinds whose producers it has wired. An
 agent calling a kind that isn't advertised gets `DataProductUnknown`.
@@ -146,7 +146,7 @@ assistive-technology output.
 `compose/recomposition` is the agent-facing performance signal for
 unnecessary recomposition. For review guidance, bad examples, and direct
 composition-counter probes, use
-[`compose-preview-review/references/agent-audits.md`](../../compose-preview-review/references/agent-audits.md).
+[`compose-preview-review/references/agent-audits.md`](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/references/agent-audits.md).
 
 `compose/theme` resolves the active Material 3 design system: `resolvedTokens`
 (the `colorScheme`, `typography`, and `shapes`, keyed by role) plus `consumers`

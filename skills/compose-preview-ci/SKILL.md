@@ -12,9 +12,9 @@ enough or you need two.
 
 This skill is about **standing the pipeline up and keeping it working**.
 For *reading* the diffs it produces — reviewing a UI PR, triaging a flaky
-preview — see the [**compose-preview-review**](../compose-preview-review/SKILL.md)
+preview — see the [**compose-preview-review**](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/SKILL.md)
 skill. For driving the renderer by hand, see
-[**compose-preview**](../compose-preview/SKILL.md).
+[**compose-preview**](https://github.com/yschimke/skills/blob/main/skills/compose-preview/SKILL.md).
 
 ## Source
 
@@ -227,8 +227,8 @@ Two things to carry over deliberately:
 
 ## Related
 
-- [**compose-preview-review**](../compose-preview-review/SKILL.md) — reading
+- [**compose-preview-review**](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/SKILL.md) — reading
   the diffs: reviewing a UI PR, agent-authored PR bodies, triaging flaky
   previews.
-- [**compose-preview**](../compose-preview/SKILL.md) — the renderer itself:
+- [**compose-preview**](https://github.com/yschimke/skills/blob/main/skills/compose-preview/SKILL.md) — the renderer itself:
   CLI, Gradle plugin, capture modes, accessibility checks.

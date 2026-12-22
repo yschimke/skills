@@ -3,7 +3,7 @@
 The one reference for wiring compose-preview into an MCP-aware agent host. The
 first section says which of the two servers you want; the rest of this file is
 the **local** one. The hosted one's tools and grant flow are in
-[`catalog-mcp.md`](../../compose-catalog/references/catalog-mcp.md). Contributor detail is in compose-ai-tools'
+[`compose-catalog/references/catalog-mcp.md`](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md). Contributor detail is in compose-ai-tools'
 [`mcp/README.md`](https://github.com/yschimke/compose-ai-tools/blob/main/mcp/README.md).
 
 ## Which MCP server
@@ -11,13 +11,13 @@ the **local** one. The hosted one's tools and grant flow are in
 There are **two** compose-preview MCP servers, and they are not the same thing.
 Most confusion is local instructions aimed at the hosted server, or the reverse.
 
-| | **Local daemon MCP** (this file) | **Hosted catalog MCP** ([catalog-mcp.md](../../compose-catalog/references/catalog-mcp.md)) |
+| | **Local daemon MCP** (this file) | **Hosted catalog MCP** ([compose-catalog/references/catalog-mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md)) |
 | --- | --- | --- |
 | What it renders | *your* project's `@Preview`s, on your machine | published library catalogs (Material 3, Wear M3, …) and UI Builder designs |
 | Launched as | `compose-render mcp serve`, over stdio, by your agent host | Streamable HTTP, `POST https://preview.coo.ee/mcp` (or another `compose-render serve` host's `/mcp`) |
 | Tools | `render_preview`, `render_matrix`, `find_previews_for_file`, … | `catalog_*` and `ui_builder_*` |
 | Needs a checkout | yes | no |
-| Credential | none: it is your machine | a scoped grant, always ([server-access.md](../../compose-catalog/references/server-access.md)) |
+| Credential | none: it is your machine | a scoped grant, always ([compose-catalog/references/server-access.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/server-access.md)) |
 | Can register projects, watch files, rebuild | yes | no |
 | Ships from | [`compose-ai-tools`](https://github.com/yschimke/compose-ai-tools) CLI | [`compose-preview-server`](https://github.com/yschimke/compose-preview-server) |
 
@@ -103,7 +103,7 @@ You want any of:
   loop where the user edits source and the agent reacts.
 - **Multi-workspace fan-out** — one MCP server serving previews from multiple
   projects, or two worktrees of the same repo at once (the bread-and-butter of
-  PR review; see [`compose-preview-review/references/mcp-review.md`](../../compose-preview-review/references/mcp-review.md)).
+  PR review; see [`compose-preview-review/references/mcp-review.md`](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/references/mcp-review.md)).
 
 If you just want a one-shot render or a CI diff comment, the CLI
 (`compose-render render --json`) is simpler and has the same render engine
@@ -261,10 +261,10 @@ advertises.
 
 Needs Java 21+ (`COMPOSE_PREVIEW_SIMULATOR_JAVA` in the server's environment)
 and an Android SDK. The worked flow, the command table and the limits are in
-[simulator.md](../../android-simulator/references/simulator.md); network and radios in
-[simulator-network.md](../../android-simulator/references/simulator-network.md), Wear and the Data Layer in
-[simulator-wear.md](../../android-simulator/references/simulator-wear.md), restart, update, live reload and `adb` in
-[simulator-iterate.md](../../android-simulator/references/simulator-iterate.md).
+[android-simulator/references/simulator.md](https://github.com/yschimke/skills/blob/main/skills/android-simulator/references/simulator.md); network and radios in
+[android-simulator/references/simulator-network.md](https://github.com/yschimke/skills/blob/main/skills/android-simulator/references/simulator-network.md), Wear and the Data Layer in
+[android-simulator/references/simulator-wear.md](https://github.com/yschimke/skills/blob/main/skills/android-simulator/references/simulator-wear.md), restart, update, live reload and `adb` in
+[android-simulator/references/simulator-iterate.md](https://github.com/yschimke/skills/blob/main/skills/android-simulator/references/simulator-iterate.md).
 
 ### Draft viewer, prompts, and fallbacks
 
@@ -277,7 +277,7 @@ use inline renders, CLI `pngPath`s and chat-listed choices. Even after release,
 use only what the local `tools/list` / `prompts/list` advertises.
 
 The viewer and action rules match the remote
-[viewer contract](../../compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks):
+[viewer contract in compose-catalog/references/catalog-mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks):
 a viewer association is not a `resource_link`, fallbacks stay complete, and
 model context does not prove an action ran.
 
@@ -290,7 +290,7 @@ the same typed steps.
 The only form elicitation is `render_matrix` with `choose: true`; otherwise its
 labelled choices are text. Local stdio is credential-free and has no access-
 grant flow; the remote URL/code fallback is documented only in
-[`catalog-mcp.md`](../../compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks).
+[`compose-catalog/references/catalog-mcp.md`](https://github.com/yschimke/skills/blob/main/skills/compose-catalog/references/catalog-mcp.md#draft-viewer-and-interactive-capability-fallbacks).
 
 ## Multi-workspace and worktrees
 
@@ -304,7 +304,7 @@ same module run two independent daemon JVMs against their own `build/`
 output. No PNG or cache cross-contamination.
 
 For PR-review-style flows (base + head worktrees, render both, diff client-side)
-see the dedicated [`compose-preview-review/references/mcp-review.md`](../../compose-preview-review/references/mcp-review.md).
+see the dedicated [`compose-preview-review/references/mcp-review.md`](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/references/mcp-review.md).
 
 ## Lifecycle and operational notes
 
@@ -332,7 +332,7 @@ see the dedicated [`compose-preview-review/references/mcp-review.md`](../../comp
   negotiation).
 - [`docs/daemon/PROTOCOL.md`](https://github.com/yschimke/compose-ai-tools/blob/main/docs/daemon/PROTOCOL.md)
   — daemon JSON-RPC wire format the MCP shim translates from.
-- [`compose-preview-review/references/mcp-review.md`](../../compose-preview-review/references/mcp-review.md)
+- [`compose-preview-review/references/mcp-review.md`](https://github.com/yschimke/skills/blob/main/skills/compose-preview-review/references/mcp-review.md)
   — agent-driven PR review using two MCP workspaces (base + head).
 
 ## Evidence rules (moved from SKILL.md)
