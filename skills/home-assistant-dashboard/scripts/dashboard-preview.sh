@@ -54,6 +54,9 @@ fetch() {
   [ "$(sha256 "$tmp/$name")" = "$want" ] || die "the checksum of $name is wrong."
   mkdir "$tmp/app"
   dpkg-deb -x "$tmp/$name" "$tmp/app"
+  # Checked before it is moved into place: another run may start whatever it finds there.
+  has_preview "$tmp/app/opt/terrazzo/bin/Terrazzo" ||
+    die "release $version has no preview command yet. Build the app from source: $REPO_URL"
   rm -rf "$dir"
   mv "$tmp/app" "$dir"
   # `exec` below skips the trap.
@@ -88,11 +91,5 @@ if [ -z "$version" ]; then
   version="${version##*/v}"
 fi
 bin="$CACHE/$version/opt/terrazzo/bin/Terrazzo"
-if [ ! -x "$bin" ]; then
-  fetch "$version"
-  if ! has_preview "$bin"; then
-    rm -rf "${CACHE:?}/$version"
-    die "release $version has no preview command yet. Build the app from source: $REPO_URL"
-  fi
-fi
+[ -x "$bin" ] || fetch "$version"
 exec "$bin" preview "$@"
