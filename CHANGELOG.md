@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.1](https://github.com/yschimke/skills/compare/v0.2.0...v0.2.1) (2026-12-22)
+
+
+### Features
+
+* add the home-assistant-dashboard skill ([#203](https://github.com/yschimke/skills/issues/203)) ([671b648](https://github.com/yschimke/skills/commit/671b64857e73df1e4b469779830cb461fae659a9))
+* install.sh installs the android-simulator command with its skill ([#194](https://github.com/yschimke/skills/issues/194)) ([3ad560e](https://github.com/yschimke/skills/commit/3ad560e6391661016bac7b2d2cc4f87e0c5e66ba))
+
+
+### Bug Fixes
+
+* **compose-ui-builder:** confirm the editor shows the revision you wrote ([#200](https://github.com/yschimke/skills/issues/200)) ([2843e8f](https://github.com/yschimke/skills/commit/2843e8ff2aa9e77e5eafca44a36f4c9e888fc97e))
+* keep links between skills working when only some are installed ([#202](https://github.com/yschimke/skills/issues/202)) ([cd63706](https://github.com/yschimke/skills/commit/cd63706a12a2b467c259c9af8949e3876a810ca7))
+
 ## [0.2.0](https://github.com/yschimke/skills/compare/v0.1.13...v0.2.0) (2026-11-30)
 
 
