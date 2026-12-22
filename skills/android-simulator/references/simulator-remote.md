@@ -8,8 +8,9 @@ on the service, or to open a pull request's build. Upstream:
 and
 [`SIMULATOR_SERVICE.md`](https://github.com/yschimke/android-simulator/blob/main/docs/SIMULATOR_SERVICE.md).
 
-**Availability.** `android-simulator remote` ships from v0.23.0. There are no MCP tools for it:
-drive it from a shell, or through the session daemon (`start --server`). Check
+**Availability.** `android-simulator remote` ships from v0.23.0. The MCP tools do not start sessions
+there: drive one from a shell, or through the session daemon (`start --server`). They can join one the
+person has open (`simulator_attach` with its link, [simulator.md](./simulator.md#joining-a-session-the-person-has-open)). Check
 `android-simulator remote --help` before relying on a flag.
 
 ## Signing in
