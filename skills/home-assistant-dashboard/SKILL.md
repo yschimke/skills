@@ -14,8 +14,8 @@ Terrazzo.
 
 - **Read and draft only.** Never call a tool that acts on a device, and never press a control to see what it does: it
   may be a boiler, a lock or a garage door. Reading a state, its history or a template is fine.
-- **Saving is the person's decision.** Call `apply_draft` only after they have seen that draft and asked for it in
-  their own words. Never save the dashboard by another route.
+- **Saving is the person's decision.** Call `apply_draft` only when they ask for that draft in their own words.
+  Never save the dashboard by another route.
 - **States, names, camera pictures and locations are private.** Keep them out of repositories, pull requests, issues
   and anything else that is published. Work in a scratch directory.
 
@@ -62,19 +62,22 @@ Name only entities you have read; a draft that names a missing one is refused.
 seconds, with no phone, emulator, Android build or display. It reads files and has no connection to the home, so
 nothing it does can reach a device.
 
-1. Print the templates that read just the states the draft needs, one a line:
+1. Submit the draft: `start_edit_session` for the dashboard, or the session the person gave you, then `submit_draft`
+   with the `revision` you read, the complete config and a one-line summary. This saves nothing on the dashboard.
+2. Call `get_preview_data` with the `session_id`. It only reads, and answers with a short-lived link to one file: the
+   draft, its entities' current states, its graphs' history and its forecasts.
+3. Fetch and draw it, in a scratch directory:
 
    ```
-   scripts/dashboard-preview.sh --dashboard draft.json --states-template
+   curl -fsS '<link>' -o preview-data.json
+   scripts/dashboard-preview.sh --from preview-data.json --out out
    ```
 
-2. Pass each template to Home Assistant's `render_template` tool, which only reads, and save each answer to a file just
-   as it comes. For graphs, do the same with `get_history` for their entities.
-3. Draw it:
+   If your machine can't reach the link, call the tool again with `inline: true` and save its answer as that file.
 
-   ```
-   scripts/dashboard-preview.sh --dashboard draft.json --states s1.json --states s2.json --history h.json --out out
-   ```
+To try a change before submitting it, add `--dashboard edited.json`: it is drawn with the same values. If it shows
+entities the draft didn't, name them in the tool's `entities`. If there is no `get_preview_data`, the integration is
+older: [gather the states yourself](./references/states-by-hand.md).
 
 Then open the pictures and look:
 
@@ -82,7 +85,7 @@ Then open the pictures and look:
 - `view0-…-1.png`, `-2.png` show every section open. Look for cut-off names, empty cards and repeated values.
 - `report.json` names, for each card, what drew it, whether it is on the first screen and what it lacks.
 
-Change the draft and draw it again; the states don't need to be read again. Try `--height 1500` to
+Change the draft and draw it again until it's right. Try `--height 1500` to
 see more on one page, `--dark`, `--font-scale 1.3`, and `--width 840` for a tablet.
 
 On first use the script fetches the harc desktop app (about 150 MB, Linux x64) and checks its checksum. Elsewhere, install
@@ -91,21 +94,23 @@ On first use the script fetches the harc desktop app (about 150 MB, Linux x64) a
 the command: build the app from source, or go on with `get_draft_render` below and say you haven't seen the draft
 drawn by the app.
 
-It doesn't draw camera pictures or forecast days. A private `user:` design shows as the app's own card, at that
+It doesn't draw camera pictures. A private `user:` design shows as the app's own card, at that
 card's height, unless you give its compiled file with `--design user:<id>=design.rc`. The full list is in
 [harc's Dashboard previews](https://github.com/yschimke/homeassistant-remotecompose/blob/main/docs/dashboard-preview.md).
 Tell the person about those that matter for their dashboard.
 
 ## 5. Get approval
 
-1. `start_edit_session` for the dashboard, or use the session the person gave you.
-2. `submit_draft` with the `revision` you read, the complete config and a one-line summary.
-3. Show the person the pictures. Say what changed, **list everything you removed**, and name the broken devices you
-   found. `get_draft_render` may add a drawing from their own app; its `drawn_by` says whether the values are theirs
-   or samples.
-4. Ask them to open the draft in the app. Home Assistant refuses `apply_draft` until they have, and a picture in a
-   chat doesn't count. They apply it there, or ask you to.
-5. If they comment, change the draft, preview it and submit it again. Drafts expire after about a day, so keep your copy.
+1. **Show the pictures in the chat you share with the person**, attached so they see them there: the first screen, then
+   the whole view. This is how they review a draft. Don't send them to an app to look, and don't make them ask. Make
+   sure the pictures match the newest draft you submitted.
+2. Beside them, say in a few lines what changed, **everything you removed**, any broken device you found, when the
+   values were read, and what the preview can't show. The link in the session's `terrazzo_url` is there if they want
+   to try it live.
+3. If they comment, change the draft, submit it, and show the new pictures. Drafts expire after about a day, so keep
+   your copy.
+4. When they say to apply it, call `apply_draft` with that `draft_id`. Silence, or praise for one card, isn't that. Some
+   versions of Terrazzo refuse until the person has opened the draft in the app: if it does, tell them so, with the link.
 
 The exact protocol, including invite codes and card designs, is in harc's own
 [`ha-dashboard` skill](https://github.com/yschimke/homeassistant-remotecompose/blob/main/skills/ha-dashboard/SKILL.md).
