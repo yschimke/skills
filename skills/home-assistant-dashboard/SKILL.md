@@ -105,12 +105,16 @@ Tell the person about those that matter for their dashboard.
    the whole view. This is how they review a draft. Don't send them to an app to look, and don't make them ask. Make
    sure the pictures match the newest draft you submitted.
 2. Beside them, say in a few lines what changed, **everything you removed**, any broken device you found, when the
-   values were read, and what the preview can't show. The link in the session's `terrazzo_url` is there if they want
-   to try it live.
+   values were read, and what the preview can't show. If they want to try it
+   live, give them the session's `preview_url`, which opens the draft full screen, or its `terrazzo_url` if there is no
+   `preview_url`. Pass on the link the tool returned; never build one yourself.
 3. If they comment, change the draft, submit it, and show the new pictures. Drafts expire after about a day, so keep
    your copy.
-4. When they say to apply it, call `apply_draft` with that `draft_id`. Silence, or praise for one card, isn't that. Some
-   versions of Terrazzo refuse until the person has opened the draft in the app: if it does, tell them so, with the link.
+4. When they say to apply it, call `apply_draft` with that `draft_id`. Silence, or praise for one card, isn't that.
+   Terrazzo doesn't count a picture in the chat as having seen the draft, so unless `get_edit_session` marks it `seen`,
+   also pass `person_request`: their own words asking for it, quoted exactly. Never write those words for them. Where
+   the tool has no `person_request`, it refuses until they have opened the draft: say so, with the link. It also refuses
+   for someone who isn't an administrator, or if the dashboard has changed since. They can undo it in the app.
 
 The exact protocol, including invite codes and card designs, is in harc's own
 [`ha-dashboard` skill](https://github.com/yschimke/homeassistant-remotecompose/blob/main/skills/ha-dashboard/SKILL.md).
