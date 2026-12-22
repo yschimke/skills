@@ -56,6 +56,8 @@ fetch() {
   dpkg-deb -x "$tmp/$name" "$tmp/app"
   rm -rf "$dir"
   mv "$tmp/app" "$dir"
+  # `exec` below skips the trap.
+  rm -rf "$tmp"
 }
 
 if [ -n "${TERRAZZO_BIN:-}" ]; then
@@ -93,5 +95,4 @@ if [ ! -x "$bin" ]; then
     die "release $version has no preview command yet. Build the app from source: $REPO_URL"
   fi
 fi
-rm -rf "$CACHE"/.fetch.*
 exec "$bin" preview "$@"
