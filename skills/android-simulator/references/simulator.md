@@ -157,12 +157,12 @@ with `--module`, `--pair-module`, `--variant`, `--live`, `--gradle-arg`
 ## Driving it over MCP
 
 The local MCP server (`android-simulator mcp serve`, or `compose-render mcp serve`; see [compose-preview/references/mcp.md](https://github.com/yschimke/skills/blob/main/skills/compose-preview/references/mcp.md#apps-in-the-simulator-simulator_)) wraps
-`launch --control stdio` in eleven tools (`simulator_open` and `simulator_watchface_snapshot`
-besides the nine below):
+`launch --control stdio` in these tools:
 
 | Tool | Does |
 | --- | --- |
 | `simulator_launch` `{apk?, headless?, showAgent?, findings?, findingsIgnore?, screenReader?, qualifiers?, fontScale?, sdk?, java?, network?, networkReplay?, networkReplayMiss?, dataLayer?, fingerprint?, playServices?, pair?, pairModule?, pairQualifiers?, install?, firebaseEmulator?, firebaseProject?, standby?, project?, module?, variant?, live?, gradleArgs?, adb?, formFactor?, launcher?, widgets?, tiles?, displays?, watchface?, dwfRuntime?, themeFromWatchface?}` | starts one and waits for `ready`: a simulator id, the package, display size, first activity; with `adb`, the `device` (serial, ports) too. `apk` is required unless `project` or `adb` is given |
+| `simulator_attach` `{link?, session?, name?}` | joins a session the person already has open, instead of launching one ([below](#joining-a-session-the-person-has-open)) |
 | `simulator_command` `{simulator?, device?, cmd, …}` | one control command, arguments beside `cmd`; returns `result` plus the `events` since the last call |
 | `simulator_screenshot` `{simulator?, device?, path?}` | the display as an image; with `path`, written to disk instead of inlined |
 | `simulator_logs` `{simulator?, device?, contains?, lines?}` | the latest lines it logged (the app's logcat, Robolectric, stack traces), plus the events since the last call |
@@ -208,6 +208,31 @@ error names the ones that are loaded. On older releases where a host refuses an 
 use `android-simulator start` / `cmd` instead. Launch options with no MCP argument (`--device`,
 `--max-heap`, `--model`, `--screen-size`, `--plugin`, `--audio`, `--privacy-canaries`, `--record`)
 need the CLI too.
+
+## Joining a session the person has open
+
+When the person is already looking at the app, join that session rather than launching another: you
+both drive it, and each sees what the other does. Ships after v1.21.0; if `simulator_attach` or
+`android-simulator attach` is missing, update the CLI.
+
+| Where they have it open | Join with |
+| --- | --- |
+| a page on sim.coo.ee or another simulator service | ask for the link from **Share with an agent** on that page, then `simulator_attach {"link":"https://sim.coo.ee/agent#…"}`, or the link on the first line of stdin to `android-simulator remote attach -` |
+| this machine: an IDE, a `--desktop` window, `android-simulator start`, another agent | `simulator_attach {}`, or `android-simulator attach`; with several, `session` (or the argument) names one, and `attach --list` lists them |
+
+Then use `simulator_command`, `simulator_screenshot` and `simulator_logs` as usual. Pass `name` (your
+own name), which is what they see beside your taps.
+
+- **Look before you act.** They can change the screen at any time. What they did arrives in `events`
+  as `{"event":"input","by":"person","cmd":"tap","x":…,"y":…}` (typed text only as its `length`):
+  after one, run `hierarchy` or take a screenshot again rather than trusting the last one.
+- **Don't fight them for it.** If they are in the middle of something, wait for a pause or ask.
+- **It is theirs.** `simulator_stop` and `quit` only leave. Ask before `clearData`, `restart` or
+  anything else that loses their state.
+- **The link is a secret**: don't repeat it in messages, files or commits. It works until they stop
+  sharing or the session ends, and allows what their session allows; a refused command says so. On
+  sim.coo.ee, logs can be read in sessions that signed-in members start themselves.
+- A plain windowed launch, with neither `--desktop` nor `--control stdio`, cannot be joined.
 
 ## Driving it over stdio
 

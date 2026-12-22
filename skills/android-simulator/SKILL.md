@@ -18,6 +18,7 @@ deterministic. Use the simulator when the question is about the **running app**.
 | --- | --- |
 | The `simulator_*` MCP tools | `simulator_launch`, then `simulator_command`, `simulator_screenshot`, `simulator_logs`, `simulator_stop`. See [simulator.md § Driving it over MCP](./references/simulator.md#driving-it-over-mcp). |
 | A shell | `android-simulator start <app.apk>` then `android-simulator cmd tap --text "Settings"`, `events`, `logs`, `stop` (built-in background session daemon), or raw `android-simulator <app.apk> --control stdio`. See [simulator.md § Driving it over stdio](./references/simulator.md#driving-it-over-stdio). |
+| A session the person already has open ("the app I'm looking at", a `https://sim.coo.ee/agent#…` link, their IDE or desktop window) | `simulator_attach`, or `android-simulator attach` / `remote attach`, joins it, and you both drive it. Don't launch your own. See [simulator.md § Joining a session the person has open](./references/simulator.md#joining-a-session-the-person-has-open). |
 | No local Java 21 or Android SDK, or an app already on sim.coo.ee | `android-simulator remote run <app>` (or `start --server sim.coo.ee <app>`) drives a session on a deployed simulator service. See [simulator-remote.md](./references/simulator-remote.md). |
 | Play Store screenshots (Fastlane `supply` or AGPP) | `android-simulator store init`, `store update`, `store validate` (with Play form-factor & Wear OS WO-G5 rules). See [simulator-store-screenshots.md](./references/simulator-store-screenshots.md). |
 | Automated checks, runtime findings, privacy audit or recorded scenarios | `android-simulator check`, `privacy`, `--findings`, `--record`, `scenario export`. See [simulator-qa.md](./references/simulator-qa.md). |
@@ -43,7 +44,7 @@ session daemon instead.
 3. **Look** with `hierarchy`, `find`, `navigation`, `prefs`, or `toasts` first; take a screenshot only when you need pixels.
 4. **Read logs & findings** (`simulator_logs`, `findings`) whenever a command fails, the app misbehaves, or you enabled findings.
 5. **Iterate** after an edit with `simulator_reload` (or `restart` / `update`), not a new launch.
-6. **Stop** the simulator when you are done.
+6. **Stop** the simulator when you are done. One you joined stays the person's: stopping only leaves it.
 
 Never claim the app behaves a certain way without a command result or screenshot that shows it.
 
