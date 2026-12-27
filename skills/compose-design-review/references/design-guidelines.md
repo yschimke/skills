@@ -37,7 +37,7 @@ never claim an audit ran without evidence.
 | UI Builder design | `ui_builder_get_design`, its home and revision, then `ui_builder_get_guidelines` when advertised | `ui_builder_guidelines_prompt`, judged with your own model; record through `ui_builder_record_guidelines` where allowed |
 | Local `@Preview`s | Existing `build/compose-previews/guidelines.json` and applicable catalog rules, if present | `preview_guidelines_prompt` on the local server, with explicit `surface` and a batch of `previews` |
 | Hosted catalog preview | `catalog_list_data_products`, then `catalog_get_preview_data` with `kind: "guidelines/result"` when listed | Inspect the published result and its render; use only review/render tools that this host advertises |
-| CLI without preview MCP | `compose-render --help`, the module's rules and existing report | [`compose-render review`](#cli-the-review-loop), judged with your own model; `compose-render guidelines` only for a requested provider run with a key |
+| CLI without preview MCP | `compose-render --help`, the module's rules and existing report | [`compose-render review`](#cli-the-review-loop), judged with your own model; `compose-render check guidelines` only for a requested provider run with a key |
 
 Keep detailed discussion at the recorded home: server comments for a
 server-homed design, its linked PR or issue for a repo-homed design. Publishing
@@ -213,15 +213,15 @@ reports that and asks nothing.
 For a requested provider run, `check_preview_guidelines` reads
 `COMPOSE_PREVIEW_OPENROUTER_KEY` from the server environment and accepts
 `max_cost` (USD). The CLI equivalent, with an existing key and an agreed budget,
-is `guidelines`, or `review --backend openrouter` (capped at $0.25 unless
+is `check guidelines`, or `review --backend openrouter` (capped at $0.25 unless
 `--max-cost` says otherwise):
 
 ```sh
-compose-render guidelines --filter ListScreenPreview --surface screen \
+compose-render check guidelines --filter ListScreenPreview --surface screen \
   --guidelines path/to/ui-builder.guidelines.json --json --annotate --max-cost 0.10
 ```
 
-`compose-render guidelines models` lists the OpenRouter `--model` ids that
+`compose-render check guidelines models` lists the OpenRouter `--model` ids that
 read pictures and keep to a reply schema, cheapest first, with prices per
 million tokens. It needs no key.
 
@@ -236,7 +236,7 @@ compose-render review --backend openai --base-url http://localhost:11434/v1 \
 ```
 
 Its key comes from `COMPOSE_PREVIEW_MODEL_KEY`, else the one the person stored
-for that endpoint with `compose-render guidelines key set --for <base-url>`.
+for that endpoint with `compose-render check guidelines key set --for <base-url>`.
 A localhost endpoint needs none. Such an endpoint reports no cost, so
 `--max-cost` cannot stop the run: narrow the selection instead. It has no
 `--checker jev`.
@@ -245,14 +245,14 @@ The CLI writes `build/compose-previews/guidelines.json` and optional
 `*.guidelines.png` overlays. Results are cached per backend, so a verdict from
 one endpoint never answers for another. The OpenRouter key comes from
 `COMPOSE_PREVIEW_OPENROUTER_KEY`, else from the person's credentials file,
-which they fill with `compose-render guidelines key set` in their own
+which they fill with `compose-render check guidelines key set` in their own
 terminal. A stored key, OpenRouter's or an endpoint's, is used only for a
 project they trusted, at the terminal prompt or with
-`compose-render guidelines key trust <dir>`. Without a terminal the CLI
+`compose-render check guidelines key trust <dir>`. Without a terminal the CLI
 refuses and names that command and the variable that would work instead:
 relay them to the person. Never run `key set` or `key trust` for them, read
 the credentials file, or pass, print or write a key yourself.
-`compose-render guidelines key status` (with `--for <base-url>` for an
+`compose-render check guidelines key status` (with `--for <base-url>` for an
 endpoint) shows where a key comes from without revealing it.
 Do not invoke a second provider just to review when the agent can judge the
 keyless prompt or `review`. Without a key or guidelines tools, inspect source, measured
